@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Street Food and Night Market">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="terraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="creamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="65%" stop-color="#F5F5F4"/>
+      <stop offset="100%" stop-color="#D6D3D1"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78716C"/>
+      <stop offset="100%" stop-color="#44403C"/>
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Hanging Night Market Lantern -->
+  <line x1="48" y1="6" x2="48" y2="10" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="44" y="10" width="8" height="2.6" rx="1" fill="#1C1917"/>
+  <ellipse cx="48" cy="19.5" rx="7.5" ry="8.5" fill="url(#terraGrad)" stroke="#1C1917" stroke-width="2"/>
+  <ellipse cx="48" cy="19.5" rx="3.8" ry="8" fill="url(#goldGrad)" opacity="0.65"/>
+  <rect x="44" y="27" width="8" height="2.6" rx="1" fill="#1C1917"/>
+  <!-- Chopsticks -->
+  <line x1="12" y1="21" x2="41" y2="27" stroke="#1C1917" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="12" y1="26" x2="41" y2="29.5" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+  <!-- Steaming Bowl -->
+  <path d="M10 34 L44 34 C44 45.5 36.5 52 27 52 C17.5 52 10 45.5 10 34 Z"
+        fill="url(#goldGrad)" stroke="#1C1917" stroke-width="2.1" stroke-linejoin="round"/>
+  <rect x="19" y="52" width="16" height="4" rx="1.5" fill="url(#creamGrad)" stroke="#1C1917" stroke-width="1.9"/>
+
+</svg>

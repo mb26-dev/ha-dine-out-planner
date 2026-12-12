@@ -6,10 +6,11 @@ import "./components/fav-tile";
 import "./components/search-bar";
 import "./editor";
 import { cleanState } from "./sanitize";
+import { brandIcon } from "./brand";
 import { theme } from "./styles/theme";
 import type { CardConfig, FavouriteState, HomeAssistantLike, PlannerState, SearchResult } from "./types";
 
-export const CARD_VERSION = "0.1.0";
+export const CARD_VERSION = "0.1.1";
 const MAX_PHOTOS = 12;
 
 function prefersReducedMotion(): boolean {
@@ -306,6 +307,10 @@ export class DineOutPlannerCard extends LitElement {
         font-size: 0.9rem;
         line-height: 1.5;
       }
+      .empty .hero {
+        float: left;
+        margin: 0 16px 4px 0;
+      }
       .empty strong {
         color: var(--dop-text);
         font-family: var(--dop-serif);
@@ -404,6 +409,7 @@ export class DineOutPlannerCard extends LitElement {
         ${tiles.length
           ? this._tiles(tiles)
           : html`<div class="empty">
+              ${brandIcon("dine-out", 64, "bi hero")}
               ${s.favourites.length
                 ? html`<strong>No favourites near you.</strong>Switch to All favourites or search for a place around here.`
                 : html`<strong>Start your list.</strong>Search for a restaurant or a cuisine above and tap the heart to keep it here.`}

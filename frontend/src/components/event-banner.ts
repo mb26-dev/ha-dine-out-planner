@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { fmtCountdown, fmtTime, safeImage } from "../format";
 import { cleanEvent, cleanFav } from "../sanitize";
+import { brandIcon } from "../brand";
 import { ICON } from "../icons";
 import { theme } from "../styles/theme";
 import type { FavouriteState, NextEvent } from "../types";
@@ -100,6 +101,9 @@ export class DopEventBanner extends LitElement {
         max-width: 560px;
       }
       h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         margin: 0;
         font-family: var(--dop-serif);
         font-weight: 600;
@@ -211,7 +215,7 @@ export class DopEventBanner extends LitElement {
         </div>
       </div>
       <div class="info">
-        <h2>${e.name}</h2>
+        <h2>${brandIcon("dinner-evening", 30, "bi head")}${e.name}</h2>
         <div class="when">${e.summary}, ${new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: tz }).format(new Date(e.start))}${leave ? `, leave by ${fmtTime(e.leave_by, tz)}` : ""}</div>
         <div class="pill" style="--c:${pill.c}">${pill.text}</div>
         ${e.route ? html`<dop-traffic-bar .route=${e.route}></dop-traffic-bar>` : nothing}

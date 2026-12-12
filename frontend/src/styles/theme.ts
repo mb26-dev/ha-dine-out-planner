@@ -58,6 +58,10 @@ export const theme = css`
   .btn:hover {
     border-color: var(--dop-gold);
   }
+  img.bi {
+    flex: none;
+    height: auto;
+  }
   .sr-only {
     position: absolute;
     width: 1px;

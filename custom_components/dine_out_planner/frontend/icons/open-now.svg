@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Open Now">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="terraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="creamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="65%" stop-color="#F5F5F4"/>
+      <stop offset="100%" stop-color="#D6D3D1"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78716C"/>
+      <stop offset="100%" stop-color="#44403C"/>
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Warm Gold Bezel -->
+  <circle cx="32" cy="32" r="23" fill="url(#goldGrad)" stroke="#1C1917" stroke-width="2.2"/>
+  <!-- Inner Cream Dial -->
+  <circle cx="32" cy="32" r="17.5" fill="url(#creamGrad)" stroke="#1C1917" stroke-width="1.8"/>
+  <!-- Clock Hands -->
+  <path d="M32 21 L32 32 L40 36" fill="none" stroke="#1C1917" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="2.8" fill="url(#terraGrad)" stroke="#1C1917" stroke-width="1.5"/>
+  <!-- Emerald Status Dot -->
+  <circle cx="49" cy="49" r="8.5" fill="url(#emeraldGrad)" stroke="#1C1917" stroke-width="2.1"/>
+  <path d="M45.5 49 L48 51.5 L53 46.5" fill="none" stroke="#FFFBEB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+</svg>

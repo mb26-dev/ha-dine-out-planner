@@ -22,3 +22,15 @@ async def test_card_resource_registered_once(hass, hass_client):
         body = await resp.text()
     assert "dine-out-planner-card" in body
     assert hass.data[f"{DOMAIN}_frontend"] == 1
+
+
+async def test_brand_icons_are_served(hass, hass_client):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={CONF_API_KEY: "k"}, options={})
+    entry.add_to_hass(hass)
+    with aioresponses(passthrough=["http://127.0.0.1"]):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        client = await hass_client()
+        resp = await client.get("/dine_out_planner/icons/dinner-evening.svg")
+        assert resp.status == 200
+        assert "<svg" in await resp.text()

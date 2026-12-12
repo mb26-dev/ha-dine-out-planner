@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Reservation Booked">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="terraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="creamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="65%" stop-color="#F5F5F4"/>
+      <stop offset="100%" stop-color="#D6D3D1"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78716C"/>
+      <stop offset="100%" stop-color="#44403C"/>
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Calendar Card -->
+  <rect x="10" y="13" width="44" height="43" rx="6" fill="url(#creamGrad)" stroke="#1C1917" stroke-width="2.2"/>
+  <!-- Header Bar -->
+  <path d="M10 19 C10 15.7 12.7 13 16 13 L48 13 C51.3 13 54 15.7 54 19 L54 25 L10 25 Z"
+        fill="url(#terraGrad)" stroke="#1C1917" stroke-width="2.1"/>
+  <!-- Binding Rings -->
+  <line x1="22" y1="9" x2="22" y2="17" stroke="#1C1917" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="42" y1="9" x2="42" y2="17" stroke="#1C1917" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Mini Cloche Inside Calendar -->
+  <circle cx="32" cy="31" r="2.2" fill="url(#goldGrad)" stroke="#1C1917" stroke-width="1.6"/>
+  <path d="M19 45 C19 37.5 24.5 33 32 33 C39.5 33 45 37.5 45 45 Z"
+        fill="url(#goldGrad)" stroke="#1C1917" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="16" y1="45" x2="48" y2="45" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round"/>
+
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Dine Out">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="terraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="creamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="65%" stop-color="#F5F5F4"/>
+      <stop offset="100%" stop-color="#D6D3D1"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78716C"/>
+      <stop offset="100%" stop-color="#44403C"/>
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Top Handle Knob -->
+  <circle cx="32" cy="15" r="3.6" fill="url(#goldGrad)" stroke="#1C1917" stroke-width="2"/>
+  <!-- Cloche Dome -->
+  <path d="M12 41 C12 27.5 20.5 18.5 32 18.5 C43.5 18.5 52 27.5 52 41 Z"
+        fill="url(#goldGrad)" stroke="#1C1917" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Specular Curved Highlight on Dome -->
+  <path d="M18.5 36 C19.5 28 24.5 23.2 31 22.5"
+        fill="none" stroke="#FFFBEB" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+  <!-- Serving Platter Base -->
+  <rect x="7.5" y="41" width="49" height="5.5" rx="2.75"
+        fill="url(#creamGrad)" stroke="#1C1917" stroke-width="2.1"/>
+  <path d="M14 46.5 L50 46.5 L47 50.5 L17 50.5 Z"
+        fill="url(#terraGrad)" stroke="#1C1917" stroke-width="1.9" stroke-linejoin="round"/>
+  <!-- Evening Sparkle -->
+  <path d="M51 11 L52.4 14.6 L56 16 L52.4 17.4 L51 21 L49.6 17.4 L46 16 L49.6 14.6 Z"
+        fill="#FDE68A" stroke="#1C1917" stroke-width="1.4" stroke-linejoin="round"/>
+
+</svg>

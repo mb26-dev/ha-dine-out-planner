@@ -23,7 +23,12 @@ async def async_register_frontend(hass: HomeAssistant) -> None:
     """Register the static path and the module URL exactly once."""
     if hass.data.get(_FLAG):
         return
-    await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(FRONTEND_DIR / CARD_FILE), cache_headers=False)])
+    await hass.http.async_register_static_paths(
+        [
+            StaticPathConfig(CARD_URL, str(FRONTEND_DIR / CARD_FILE), cache_headers=False),
+            StaticPathConfig(f"/{DOMAIN}/icons", str(FRONTEND_DIR / "icons"), cache_headers=True),
+        ]
+    )
     if "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url
 

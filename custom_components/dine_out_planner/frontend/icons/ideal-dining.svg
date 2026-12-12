@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ideal Dining Time">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="terraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="creamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="65%" stop-color="#F5F5F4"/>
+      <stop offset="100%" stop-color="#D6D3D1"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78716C"/>
+      <stop offset="100%" stop-color="#44403C"/>
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Cloche Dome -->
+  <circle cx="28" cy="16.5" r="3.2" fill="url(#goldGrad)" stroke="#1C1917" stroke-width="2"/>
+  <path d="M10 40 C10 28 17.5 20 28 20 C38.5 20 46 28 46 40 Z"
+        fill="url(#goldGrad)" stroke="#1C1917" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M15.8 35.5 C16.8 28.5 21 24.5 26.5 23.8"
+        fill="none" stroke="#FFFBEB" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+  <!-- Platter -->
+  <rect x="6.5" y="40" width="43" height="5" rx="2.5"
+        fill="url(#creamGrad)" stroke="#1C1917" stroke-width="2"/>
+  <!-- Emerald Ideal Badge -->
+  <circle cx="46.5" cy="43.5" r="11.5" fill="url(#emeraldGrad)" stroke="#1C1917" stroke-width="2.2"/>
+  <path d="M41.5 43.5 L45 47 L52 40"
+        fill="none" stroke="#FFFBEB" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+</svg>

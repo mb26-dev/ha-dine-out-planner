@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Walking Distance">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="terraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="50%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="creamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="65%" stop-color="#F5F5F4"/>
+      <stop offset="100%" stop-color="#D6D3D1"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78716C"/>
+      <stop offset="100%" stop-color="#44403C"/>
+    </linearGradient>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dotted Path -->
+  <path d="M13 51 Q25 48 34 38" fill="none" stroke="#FDE68A" stroke-width="2.4" stroke-dasharray="3.5 3.5" stroke-linecap="round"/>
+  <!-- Left & Right Shoe Prints -->
+  <ellipse cx="16" cy="39" rx="4.2" ry="7.2" transform="rotate(-18 16 39)"
+           fill="url(#creamGrad)" stroke="#1C1917" stroke-width="2"/>
+  <ellipse cx="26.5" cy="28" rx="4.2" ry="7.2" transform="rotate(-12 26.5 28)"
+           fill="url(#goldGrad)" stroke="#1C1917" stroke-width="2"/>
+  <!-- Destination Mini Pin -->
+  <path d="M46 11 C39.5 11 35 15.8 35 22 C35 29.8 46 39.5 46 39.5 C46 39.5 57 29.8 57 22 C57 15.8 52.5 11 46 11 Z"
+        fill="url(#terraGrad)" stroke="#1C1917" stroke-width="2.1" stroke-linejoin="round"/>
+  <circle cx="46" cy="21.5" r="4.2" fill="#FFFBEB" stroke="#1C1917" stroke-width="1.8"/>
+
+</svg>

@@ -170,3 +170,22 @@ describe("hostile data", () => {
     expect(q(el, "footer")!.textContent).toContain("API budget 0 %");
   });
 });
+
+describe("brand icons", () => {
+  it("banner shows the dinner icon and tiles show action icons", async () => {
+    const banner = await mount("dop-event-banner", { event: event() });
+    expect(q(banner, 'img[src$="/dine_out_planner/icons/dinner-evening.svg"]')).not.toBeNull();
+    const tile = await mount("dop-fav-tile", { fav: fav({ links: { ...fav().links, reserve: "https://book.example", reserve_kind: "website" } }), expanded: true, navApp: "google" });
+    expect(q(tile, 'a.reserve img[src$="reservation-booked.svg"]')).not.toBeNull();
+    expect(q(tile, '.drive img[src$="drive-parking.svg"]')).not.toBeNull();
+  });
+
+  it("empty list shows the dine-out illustration", async () => {
+    const el = await mount<any>("dine-out-planner-card", {});
+    el.setConfig({ type: "custom:dine-out-planner-card" });
+    el.hass = fakeHass(state({ favourites: [], nearby: [] }));
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(q(el, '.empty img[src$="dine-out.svg"]')).not.toBeNull();
+  });
+});
