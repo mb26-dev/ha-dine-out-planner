@@ -41,11 +41,13 @@
           "leave_buffer_min": "Margen antes de salir",
           "refresh_time": "Actualización diaria de horarios",
           "budget_enterprise": "Límite mensual por SKU de Places",
-          "budget_routes": "Límite mensual de Routes"
+          "budget_routes": "Límite mensual de Routes",
+          "keep_data": "Conservar los datos de Google entre reinicios"
         },
         "data_description": {
           "persons": "El origen es la primera persona con una ubicación reciente; si no, casa.",
-          "travel_mode": "Las rutas en moto se facturan como solicitud Routes Enterprise."
+          "travel_mode": "Las rutas en moto se facturan como solicitud Routes Enterprise.",
+          "keep_data": "Guarda localmente los horarios y los enlaces de fotos del día para que un reinicio de Home Assistant no los vuelva a pedir. Se siguen actualizando una vez al día. Las condiciones de Google solo permiten guardar los ID de lugar, por eso está desactivado por defecto; al desactivarlo se borra la copia local."
         }
       },
       "favourites": {

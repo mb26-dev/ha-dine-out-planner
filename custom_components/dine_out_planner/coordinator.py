@@ -13,11 +13,13 @@ from homeassistant.helpers.event import async_track_time_change, async_track_tim
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
+from .cache import DataCache
 from .budget import BudgetExceeded, Priority, SkuClass
 from .const import (
     CARD_ACTIVE_WINDOW_MIN,
     CONF_PERSONS,
     CONF_RADIUS,
+    CONF_KEEP_DATA,
     CONF_REFRESH_TIME,
     CONF_TRAVEL_MODE,
     DEFAULT_GPS_STALE_MIN,
@@ -63,10 +65,46 @@ class DineOutCoordinator(DataUpdateCoordinator[DineOutData]):
         self._closed_notified: set[str] = set()
         self._unsubs: list[CALLBACK_TYPE] = []
         self._lock = asyncio.Lock()
+        self._cache = DataCache(hass)
 
     # ---- lifecycle -------------------------------------------------
+    @property
+    def keep_data(self) -> bool:
+        return bool(self.options.get(CONF_KEEP_DATA))
+
+    def _last_daily_refresh(self) -> datetime:
+        hh, mm = (int(x) for x in str(self.options[CONF_REFRESH_TIME]).split(":")[:2])
+        now = dt_util.now()
+        at = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        return at if at <= now else at - timedelta(days=1)
+
+    @callback
+    def save_cache(self) -> None:
+        """Write the local copy (only when the user turned it on)."""
+        if self.keep_data:
+            self._cache.schedule_save(self.data.details, self.data.fetched_at, self.runtime.extra.setdefault("photos", {}))
+
+    async def async_flush_cache(self) -> None:
+        if self.keep_data:
+            await self._cache.async_flush()
+
     async def async_start(self) -> None:
-        await self.refresh_details()
+        if self.keep_data:
+            details, fetched, photos = await self._cache.load()
+            since = self._last_daily_refresh()
+            for fav in self.runtime.store.favourites:
+                when = fetched.get(fav.place_id)
+                if fav.place_id in details and when is not None and when >= since:
+                    self.data.details[fav.place_id] = details[fav.place_id]
+                    self.data.fetched_at[fav.place_id] = when
+            self.runtime.extra.setdefault("photos", {}).update(photos)
+        else:
+            await self._cache.async_remove()
+        stale = [f.place_id for f in self.runtime.store.favourites if f.place_id not in self.data.details]
+        if stale or not self.runtime.store.favourites:
+            await self.refresh_details(only=stale)
+        else:
+            self._recompute()
         hh, mm = (int(x) for x in str(self.options[CONF_REFRESH_TIME]).split(":")[:2])
         self._unsubs.append(async_track_time_change(self.hass, self._daily, hour=hh, minute=mm, second=0))
         self._unsubs.append(async_track_time_interval(self.hass, self._on_minute, timedelta(minutes=1)))
@@ -122,6 +160,7 @@ class DineOutCoordinator(DataUpdateCoordinator[DineOutData]):
                 self._last_success = dt_util.utcnow()
             self.last_update_success = dt_util.utcnow() - self._last_success <= STALE_AFTER
             self._recompute()
+            self.save_cache()
 
     # ---- minute tick -----------------------------------------------
     def _origin(self) -> Origin:

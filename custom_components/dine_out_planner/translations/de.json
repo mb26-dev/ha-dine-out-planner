@@ -41,11 +41,13 @@
           "leave_buffer_min": "Puffer bis zur Abfahrt",
           "refresh_time": "Tägliche Aktualisierung der Öffnungszeiten",
           "budget_enterprise": "Monatslimit pro Places-SKU",
-          "budget_routes": "Monatslimit für Routes"
+          "budget_routes": "Monatslimit für Routes",
+          "keep_data": "Google-Daten über Neustarts behalten"
         },
         "data_description": {
           "persons": "Startpunkt ist die erste Person mit aktuellem Standort, sonst Zuhause.",
-          "travel_mode": "Routen für Zweiräder werden als Routes-Enterprise-Anfrage abgerechnet."
+          "travel_mode": "Routen für Zweiräder werden als Routes-Enterprise-Anfrage abgerechnet.",
+          "keep_data": "Speichert Öffnungszeiten und die Foto-Links des Tages lokal, damit ein Neustart von Home Assistant sie nicht erneut abruft. Einmal am Tag werden sie trotzdem aktualisiert. Googles Bedingungen erlauben nur das Speichern von Place-IDs, deshalb ist das standardmäßig aus; beim Ausschalten wird die lokale Kopie gelöscht."
         }
       },
       "favourites": {

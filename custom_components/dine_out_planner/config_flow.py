@@ -14,6 +14,7 @@ from .budget import SkuClass
 from .const import (
     CONF_API_KEY,
     CONF_BUDGET,
+    CONF_KEEP_DATA,
     CONF_CALENDARS,
     CONF_EVENT_DURATION,
     CONF_LEAVE_BUFFER,
@@ -129,6 +130,7 @@ class DineOutOptionsFlow(OptionsFlow):
                 vol.Required(CONF_REFRESH_TIME, default=opts[CONF_REFRESH_TIME]): selector.TimeSelector(),
                 vol.Required("budget_enterprise", default=opts[CONF_BUDGET][str(SkuClass.DETAILS)]): num(0, 100000, "calls"),
                 vol.Required("budget_routes", default=opts[CONF_BUDGET][str(SkuClass.ROUTES)]): num(0, 100000, "calls"),
+                vol.Required(CONF_KEEP_DATA, default=bool(opts[CONF_KEEP_DATA])): selector.BooleanSelector(),
             }
         )
         return self.async_show_form(step_id="settings", data_schema=schema)

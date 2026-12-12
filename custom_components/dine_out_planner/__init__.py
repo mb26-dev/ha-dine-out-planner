@@ -76,4 +76,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: DineOutConfigEntry) -> 
         return False
     await entry.runtime_data.budget.async_save()
     await entry.runtime_data.store.async_save()
+    await entry.runtime_data.coordinator.async_flush_cache()
     return True

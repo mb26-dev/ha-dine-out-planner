@@ -41,11 +41,13 @@
           "leave_buffer_min": "Marge avant le départ",
           "refresh_time": "Mise à jour quotidienne des horaires",
           "budget_enterprise": "Limite mensuelle par SKU Places",
-          "budget_routes": "Limite mensuelle pour Routes"
+          "budget_routes": "Limite mensuelle pour Routes",
+          "keep_data": "Conserver les données Google entre les redémarrages"
         },
         "data_description": {
           "persons": "Le point de départ est la première personne avec une position récente, sinon la maison.",
-          "travel_mode": "Les itinéraires deux-roues sont facturés comme requête Routes Enterprise."
+          "travel_mode": "Les itinéraires deux-roues sont facturés comme requête Routes Enterprise.",
+          "keep_data": "Enregistre localement les horaires et les liens de photos du jour, pour qu'un redémarrage de Home Assistant ne les redemande pas. Ils sont toujours actualisés une fois par jour. Les conditions de Google n'autorisent que le stockage des identifiants de lieu, c'est donc désactivé par défaut ; le désactiver supprime la copie locale."
         }
       },
       "favourites": {

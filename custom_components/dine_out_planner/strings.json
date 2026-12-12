@@ -41,11 +41,13 @@
           "leave_buffer_min": "Leave-by buffer",
           "refresh_time": "Daily opening-hours refresh",
           "budget_enterprise": "Monthly limit per Places SKU",
-          "budget_routes": "Monthly limit for Routes"
+          "budget_routes": "Monthly limit for Routes",
+          "keep_data": "Keep Google data across restarts"
         },
         "data_description": {
           "persons": "The origin is the first person with a fresh location; otherwise home.",
-          "travel_mode": "Two-wheeler routing is billed as a Routes Enterprise request."
+          "travel_mode": "Two-wheeler routing is billed as a Routes Enterprise request.",
+          "keep_data": "Stores opening hours and today's photo links locally, so a Home Assistant restart does not fetch them again. They are still refreshed once a day. Google's terms only allow storing place IDs, so this is off by default; turning it off deletes the local copy."
         }
       },
       "favourites": {

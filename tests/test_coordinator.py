@@ -252,3 +252,86 @@ async def test_move_trigger_waits_5_minutes_between_calls(coord, hass):
         coord.tick()
         await hass.async_block_till_done()
         assert len(m.requests[posts[0]]) == 2
+
+
+def _coord_with(hass, rt, **opts):
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    return DineOutCoordinator(hass, entry, rt, get_options(opts))
+
+
+async def test_keep_data_survives_restart_without_api_calls(coord, hass, hass_storage):
+    coord.options = get_options({"keep_data": True})
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await coord.async_start()
+    await coord.async_flush_cache()
+    coord.async_shutdown_listeners()
+    assert f"{DOMAIN}.cache" in hass_storage
+
+    again = _coord_with(hass, coord.runtime, keep_data=True)
+    with aioresponses() as m:
+        await again.async_start()
+        assert not m.requests  # opening hours came from the local copy
+    assert again.data.hours["ChIJ_roma"].status in (Status.OPEN, Status.CLOSING_SOON)
+    again.async_shutdown_listeners()
+
+
+async def test_keep_data_refetches_after_the_daily_refresh_time(coord, hass, hass_storage):
+    coord.options = get_options({"keep_data": True})
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await coord.async_start()
+    await coord.async_flush_cache()
+    coord.async_shutdown_listeners()
+    data = hass_storage[f"{DOMAIN}.cache"]["data"]
+    data["fetched_at"]["ChIJ_roma"] = (dt_util.utcnow() - timedelta(days=2)).isoformat()
+
+    again = _coord_with(hass, coord.runtime, keep_data=True)
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await again.async_start()
+        assert len([k for k in m.requests if k[0] == "GET"]) == 1
+    again.async_shutdown_listeners()
+
+
+async def test_keep_data_off_removes_the_local_copy(coord, hass, hass_storage):
+    coord.options = get_options({"keep_data": True})
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await coord.async_start()
+    await coord.async_flush_cache()
+    coord.async_shutdown_listeners()
+    assert f"{DOMAIN}.cache" in hass_storage
+
+    off = _coord_with(hass, coord.runtime)
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await off.async_start()
+    off.async_shutdown_listeners()
+    await hass.async_block_till_done()
+    assert f"{DOMAIN}.cache" not in hass_storage
+
+
+async def test_keep_data_also_keeps_todays_photo_link(coord, hass, hass_storage):
+    from custom_components.dine_out_planner import api
+
+    coord.options = get_options({"keep_data": True})
+    coord.runtime.coordinator = coord
+    det = details_open_now()
+    det["photos"] = [{"name": "places/x/photos/1"}]
+    with aioresponses() as m:
+        m.get(DETAILS, payload=det)
+        await coord.async_start()
+        m.get(re.compile(r".*/media.*"), payload={"photoUri": "https://lh3.googleusercontent.com/p"})
+        assert await api.photo(coord.runtime, "ChIJ_roma") == "https://lh3.googleusercontent.com/p"
+    await coord.async_flush_cache()
+    coord.async_shutdown_listeners()
+
+    coord.runtime.extra.clear()
+    again = _coord_with(hass, coord.runtime, keep_data=True)
+    coord.runtime.coordinator = again
+    with aioresponses() as m:
+        await again.async_start()
+        assert await api.photo(coord.runtime, "ChIJ_roma") == "https://lh3.googleusercontent.com/p"
+        assert not m.requests
+    again.async_shutdown_listeners()

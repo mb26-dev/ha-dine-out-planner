@@ -156,3 +156,31 @@ async def test_migration_raises_old_routing_default_only(hass):
     custom.add_to_hass(hass)
     assert await async_migrate_entry(hass, custom)
     assert custom.options[CONF_BUDGET]["matrix"] == 2000
+
+
+def test_keep_data_is_off_by_default():
+    from custom_components.dine_out_planner.options import get_options
+
+    assert get_options({})["keep_data"] is False
+
+
+async def test_settings_form_offers_keep_data_switch(hass):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={CONF_API_KEY: "x"}, options={})
+    entry.add_to_hass(hass)
+    with aioresponses() as m:
+        m.get(re.compile(r"^https://places\.googleapis\.com/v1/places/.*"), payload=load_fixture("places_details.json"), repeat=True)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "settings"})
+        assert "keep_data" in [str(k) for k in result["data_schema"].schema]
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {
+                "persons": ["person.magnus"], "notify_services": [], "calendars": [], "travel_mode": "drive", "nav_app": "google",
+                "radius_km": 30, "lookahead_days": 7, "event_duration_min": 90, "leave_buffer_min": 10,
+                "refresh_time": "04:00:00", "budget_enterprise": 900, "budget_routes": 4500, "keep_data": True,
+            },
+        )
+        await hass.async_block_till_done()
+    assert entry.options["keep_data"] is True

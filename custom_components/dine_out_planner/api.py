@@ -139,4 +139,6 @@ async def photo(rt, place_id: str) -> str | None:
         return None
     url = await rt.client.photo_url(photos[0]["name"])
     cache[place_id] = (url, today)
+    if rt.coordinator is not None:
+        rt.coordinator.save_cache()
     return url

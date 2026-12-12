@@ -41,11 +41,13 @@
           "leave_buffer_min": "出发前预留时间",
           "refresh_time": "每日营业时间更新",
           "budget_enterprise": "每个 Places SKU 的每月上限",
-          "budget_routes": "Routes 每月上限"
+          "budget_routes": "Routes 每月上限",
+          "keep_data": "重启后保留 Google 数据"
         },
         "data_description": {
           "persons": "起点为第一个有最新位置的人，否则为家。",
-          "travel_mode": "两轮车路线按 Routes Enterprise 请求计费。"
+          "travel_mode": "两轮车路线按 Routes Enterprise 请求计费。",
+          "keep_data": "在本地保存营业时间和当天的照片链接，这样重启 Home Assistant 时无需重新获取。它们仍会每天更新一次。Google 的条款只允许存储地点 ID，因此默认关闭；关闭后会删除本地副本。"
         }
       },
       "favourites": {
