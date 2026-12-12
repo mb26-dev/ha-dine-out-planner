@@ -74,3 +74,8 @@ async def test_no_api_key_in_any_attribute(hass, setup):
     for st in hass.states.async_all():
         assert KEY not in str(st.attributes)
         assert KEY not in st.state
+
+
+async def test_planner_sensors_exist(hass, setup):
+    assert hass.states.get("sensor.dine_out_planner_next_dine_out").state == "none"
+    assert hass.states.get("sensor.dine_out_planner_leave_by") is not None

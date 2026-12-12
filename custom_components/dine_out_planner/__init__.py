@@ -10,6 +10,7 @@ from .coordinator import DineOutCoordinator
 from .favourites import FavouriteStore
 from .google_client import GoogleClient
 from .options import get_options
+from .planner import Planner
 from .runtime import DineOutConfigEntry, DineOutRuntime
 
 PLATFORMS = ["sensor", "binary_sensor"]
@@ -28,7 +29,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: DineOutConfigEntry) -> b
     rt.coordinator = DineOutCoordinator(hass, entry, rt, opts)
     await rt.coordinator.async_start()
     entry.async_on_unload(rt.coordinator.async_shutdown_listeners)
+    rt.planner = Planner(hass, rt.coordinator, opts)
+    entry.async_on_unload(rt.planner.async_shutdown)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await rt.planner.async_start()
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
