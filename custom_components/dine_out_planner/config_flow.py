@@ -93,8 +93,10 @@ class DineOutOptionsFlow(OptionsFlow):
     async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         opts = get_options(self.config_entry.options)
         if user_input is not None:
-            budget = {str(s): int(user_input.pop("budget_enterprise")) for s in ENTERPRISE}
-            budget.update({str(s): int(user_input.pop("budget_routes")) for s in ROUTING})
+            enterprise = int(user_input.pop("budget_enterprise"))
+            routing = int(user_input.pop("budget_routes"))
+            budget = {str(s): enterprise for s in ENTERPRISE}
+            budget.update({str(s): routing for s in ROUTING})
             user_input[CONF_BUDGET] = budget
             for key in (CONF_RADIUS, CONF_LOOKAHEAD, CONF_EVENT_DURATION, CONF_LEAVE_BUFFER):
                 user_input[key] = int(user_input[key])

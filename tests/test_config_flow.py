@@ -93,3 +93,37 @@ async def test_edit_favourite_rejects_javascript_link(hass, hass_storage):
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"own_link": "invalid_link"}
     assert entry.runtime_data.store.get("p1").own_link is None
+
+
+async def test_settings_step_saves_options(hass):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={CONF_API_KEY: "x"}, options={})
+    entry.add_to_hass(hass)
+    with aioresponses() as m:
+        m.get(re.compile(r"^https://places\.googleapis\.com/v1/places/.*"), payload=load_fixture("places_details.json"), repeat=True)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "settings"})
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {
+                "persons": ["person.magnus"],
+                "notify_services": ["notify.mobile_app_x"],
+                "calendars": [],
+                "travel_mode": "drive",
+                "nav_app": "google",
+                "radius_km": 25,
+                "lookahead_days": 7,
+                "event_duration_min": 90,
+                "leave_buffer_min": 10,
+                "refresh_time": "04:00:00",
+                "budget_enterprise": 800,
+                "budget_routes": 2000,
+            },
+        )
+        await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["budget_limits"]["details"] == 800
+    assert entry.options["budget_limits"]["search"] == 800
+    assert entry.options["budget_limits"]["matrix"] == 2000
+    assert entry.options["radius_km"] == 25
