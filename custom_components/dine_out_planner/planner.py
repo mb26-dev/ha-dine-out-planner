@@ -12,6 +12,7 @@ from homeassistant.helpers.event import async_track_point_in_time, async_track_t
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .messages import msg, when
 from .budget import BudgetExceeded, Priority
 from .calendar_match import Event, alternatives_for, check_window, match_event
 from .const import (
@@ -237,14 +238,14 @@ class Planner:
         return data.details if data is not None else {}
 
     def _problem_text(self, p: Planned) -> tuple[str, str]:
-        when = dt_util.as_local(p.start).strftime("%a %H:%M")
+        at = when(self.hass, dt_util.as_local(p.start))
         if p.status == "closed":
-            msg = f"{p.name} looks closed at {when}."
+            text = msg(self.hass, "problem_closed", name=p.name, when=at)
         else:
-            msg = f"{p.name} closes at {dt_util.as_local(p.closes_at).strftime('%H:%M')}, shortly after you arrive ({when})."
+            text = msg(self.hass, "problem_closes", name=p.name, t=dt_util.as_local(p.closes_at).strftime("%H:%M"), when=at)
         if p.alternatives:
-            msg += " Open instead: " + ", ".join(self._name(a) for a in p.alternatives) + "."
-        return "Dinner plan check", msg
+            text += msg(self.hass, "open_instead", names=", ".join(self._name(a) for a in p.alternatives))
+        return msg(self.hass, "problem_title"), text
 
     def next_event(self) -> Planned | None:
         upcoming = [p for p in self.planned.values() if p.start > dt_util.now()]
@@ -297,8 +298,8 @@ class Planner:
             if not p.update_sent and p.base_leave_by - new > timedelta(minutes=TRAFFIC_UPDATE_SHIFT_MIN):
                 p.update_sent = True
                 await self.notify(
-                    f"Traffic: leave now for {p.name}",
-                    f"Drive is now ~{round(info.duration_s / 60)} min (+{round(info.delay_s / 60)} traffic). Leave by {dt_util.as_local(new).strftime('%H:%M')}.",
+                    msg(self.hass, "traffic_title", name=p.name),
+                    msg(self.hass, "traffic_body", m=round(info.duration_s / 60), d=round(info.delay_s / 60), t=dt_util.as_local(new).strftime("%H:%M")),
                     nav_google(p.place_id, p.name),
                 )
             p.leave_by = new
@@ -332,10 +333,10 @@ class Planner:
         p.base_leave_by = p.leave_by
         mins = round(p.route.duration_s / 60) if p.route else None
         delay = round(p.route.delay_s / 60) if p.route else 0
-        leave = dt_util.as_local(p.leave_by).strftime("%H:%M") if p.leave_by else "now"
-        drive = f"Drive ~{mins} min" + (f" (+{delay} traffic)" if delay else "") + ". " if mins is not None else ""
+        leave = dt_util.as_local(p.leave_by).strftime("%H:%M") if p.leave_by else msg(self.hass, "now")
+        drive = "" if mins is None else msg(self.hass, "drive_delay", m=mins, d=delay) if delay else msg(self.hass, "drive", m=mins)
         self.hass.bus.async_fire(f"{DOMAIN}_leave_now", {"uid": p.uid, "place_id": p.place_id, "name": p.name, "leave_by": p.leave_by.isoformat() if p.leave_by else None})
-        await self.notify(f"Leave in {LEAVE_NOTIFY_BEFORE_MIN} min for {p.name}", f"{drive}Leave by {leave}.", nav_google(p.place_id, p.name))
+        await self.notify(msg(self.hass, "leave_title", n=LEAVE_NOTIFY_BEFORE_MIN, name=p.name), drive + msg(self.hass, "leave_by", t=leave), nav_google(p.place_id, p.name))
         self._changed()
 
     async def notify(self, title: str, message: str, uri: str) -> None:
@@ -345,7 +346,7 @@ class Planner:
                 await self.hass.services.async_call(
                     domain,
                     name,
-                    {"title": title, "message": message, "data": {"actions": [{"action": "URI", "title": "Navigate", "uri": uri}], "clickAction": uri, "url": uri}},
+                    {"title": title, "message": message, "data": {"actions": [{"action": "URI", "title": msg(self.hass, "navigate"), "uri": uri}], "clickAction": uri, "url": uri}},
                     blocking=True,
                 )
             except Exception as err:  # noqa: BLE001 - one broken phone must not stop the others

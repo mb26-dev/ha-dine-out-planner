@@ -1,11 +1,14 @@
 import { LitElement, css, html } from "lit";
-import { fmtDuration, trafficColor } from "../format";
+import { trafficColor } from "../format";
+import { fmtMinutes, t, type Lang } from "../i18n";
 import type { RouteInfo } from "../types";
 
 /** Usual drive time as the base, traffic delay as the glowing overhang. */
 export class DopTrafficBar extends LitElement {
-  static properties = { route: { attribute: false } };
+  static properties = { route: { attribute: false }, lang: { attribute: false }, mode: { attribute: false } };
   route: RouteInfo | null = null;
+  lang: Lang = "en";
+  mode = "drive";
 
   static styles = css`
     :host {
@@ -51,7 +54,7 @@ export class DopTrafficBar extends LitElement {
     const total = Math.max(r.duration_s, 1);
     const base = (Math.min(r.static_duration_s, total) / total) * 100;
     return html`<div style="--c:${trafficColor(r.traffic_level)}">
-      <div class="row"><span>${fmtDuration(r.duration_s)} drive</span><span>${r.delay_s >= 60 ? `+${Math.round(r.delay_s / 60)} min traffic` : "no delay"}</span></div>
+      <div class="row"><span>${t(this.lang, this.mode === "walk" ? "trip_walk" : this.mode === "two_wheeler" ? "trip_two_wheeler" : "trip_drive", { d: fmtMinutes(r.duration_s, this.lang) })}</span><span>${r.delay_s >= 60 ? t(this.lang, "traffic_delay", { n: Math.round(r.delay_s / 60) }) : t(this.lang, "no_delay")}</span></div>
       <div class="track"><span class="base" style="width:${base}%"></span><span class="delay" style="width:${100 - base}%"></span></div>
     </div>`;
   }

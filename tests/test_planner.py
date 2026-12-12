@@ -139,3 +139,30 @@ async def test_scan_survives_google_error_on_one_event(hass, planner):
     planner._name = lambda place_id: "Roma Ao Nang"
     await planner.scan()
     assert [p.summary for p in planner.planned.values()] == ["Dinner"]
+
+
+async def test_leave_notification_uses_home_assistant_language(hass, planner):
+    hass.config.language = "de"
+    calls = async_mock_service(hass, "notify", "mobile_app_poco")
+    async_mock_service(hass, "notify", "mobile_app_bow")
+    p = planned(dt_util.now() + timedelta(hours=1))
+    p.leave_by = dt_util.now() + timedelta(minutes=10)
+    p.route = route(20)
+    planner.planned[p.uid] = p
+    await planner._send_leave(p.uid)
+    assert calls[0].data["title"] == "In 10 Min. losfahren zu Roma Ao Nang"
+    assert calls[0].data["message"].startswith("Fahrt ca. 20 Min.")
+    assert calls[0].data["data"]["actions"][0]["title"] == "Navigieren"
+
+
+async def test_problem_text_in_thai_and_unknown_language_falls_back(hass, planner):
+    await hass.config.async_set_time_zone("Asia/Bangkok")
+    p = Planned("u1", "Dinner", datetime(2026, 12, 19, 19, 0, tzinfo=BKK), datetime(2026, 12, 19, 20, 30, tzinfo=BKK), "p_roma", "Roma Ao Nang", "closed", None, [])
+    hass.config.language = "th"
+    title, msg = planner._problem_text(p)
+    assert title == "ตรวจแผนมื้อนอกบ้าน"
+    assert "Roma Ao Nang" in msg and "19:00" in msg
+    hass.config.language = "pl"
+    title, msg = planner._problem_text(p)
+    assert title == "Dinner plan check"
+    assert msg == "Roma Ao Nang looks closed at Sat 19:00."

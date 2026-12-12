@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { fmtDistance, fmtTime, safeImage } from "../format";
 import { cleanFav } from "../sanitize";
 import { brandIcon } from "../brand";
+import { cuisineLabel, fmtMinutes, t, weekdayShort, type Lang } from "../i18n";
 import { ICON } from "../icons";
 import { theme } from "../styles/theme";
 import type { FavouriteState } from "../types";
@@ -9,30 +10,33 @@ import "./open-ring";
 import "./traffic-bar";
 import "./week-band";
 
-export function statusLine(f: FavouriteState, tz?: string): string {
+export function statusLine(f: FavouriteState, tz?: string, lang: Lang = "en"): string {
   const h = f.hours;
-  if (!h) return "Hours not loaded yet";
+  if (!h) return t(lang, "hours_not_loaded");
   switch (h.status) {
     case "open":
-      return h.closes_at ? `Open until ${fmtTime(h.closes_at, tz)}` : "Open 24 hours";
+      return h.closes_at ? t(lang, "open_until", { t: fmtTime(h.closes_at, tz) }) : t(lang, "open_24");
     case "special_hours_today":
-      return h.closes_at ? `Special hours, open until ${fmtTime(h.closes_at, tz)}` : "Special hours today";
+      return h.closes_at ? t(lang, "special_until", { t: fmtTime(h.closes_at, tz) }) : t(lang, "special_today");
     case "closing_soon":
-      return `Closes ${fmtTime(h.closes_at, tz)}`;
+      return t(lang, "closes_at", { t: fmtTime(h.closes_at, tz) });
     case "opens_soon":
-      return `Opens ${fmtTime(h.opens_at, tz)}`;
+      return t(lang, "opens_at", { t: fmtTime(h.opens_at, tz) });
     case "closed":
-      return h.opens_at ? `Closed, opens ${fmtTime(h.opens_at, tz)}` : "Closed";
+      return h.opens_at ? t(lang, "closed_opens", { t: fmtTime(h.opens_at, tz) }) : t(lang, "closed");
     case "temporarily_closed":
-      return "Temporarily closed";
+      return t(lang, "temp_closed");
     case "permanently_closed":
-      return "Permanently closed";
+      return t(lang, "perm_closed");
     default:
-      return "Hours not listed on Google";
+      return t(lang, "hours_not_listed");
   }
 }
 
-const RESERVE_LABEL = { own: "Reserve", website: "Reserve", call: "Call", maps: "Maps" } as const;
+const OPEN_STATES = ["open", "special_hours_today", "closing_soon"];
+const SHUT_STATES = ["closed", "opens_soon", "temporarily_closed", "permanently_closed"];
+
+const RESERVE_KEY = { own: "reserve", website: "reserve", call: "call", maps: "maps" } as const;
 
 export class DopFavTile extends LitElement {
   static properties = {
@@ -41,12 +45,16 @@ export class DopFavTile extends LitElement {
     navApp: { attribute: false },
     photo: { attribute: false },
     timeZone: { attribute: false },
+    lang: { attribute: false },
+    travelMode: { attribute: false },
   };
   fav!: FavouriteState;
   expanded = false;
   navApp: "google" | "waze" | "both" = "google";
   photo: string | null = null;
   timeZone?: string;
+  lang: Lang = "en";
+  travelMode = "drive";
 
   static styles = [
     theme,
@@ -105,6 +113,9 @@ export class DopFavTile extends LitElement {
       .status {
         margin-top: 4px;
         font-size: 0.86rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
       }
       .s-open,
       .s-special_hours_today {
@@ -221,9 +232,9 @@ export class DopFavTile extends LitElement {
   private _nav() {
     const l = cleanFav(this.fav).links;
     if (!l.nav_google) return nothing;
-    const google = html`<a class="btn primary nav" href=${l.nav_google} target="_blank" rel="noopener noreferrer">${ICON.nav} Navigate</a>`;
+    const google = html`<a class="btn primary nav" href=${l.nav_google} target="_blank" rel="noopener noreferrer">${ICON.nav} ${t(this.lang, "navigate")}</a>`;
     const waze = l.nav_waze ? html`<a class="btn waze" href=${l.nav_waze} target="_blank" rel="noopener noreferrer">${ICON.nav} Waze</a>` : nothing;
-    if (this.navApp === "waze" && l.nav_waze) return html`<a class="btn primary nav" href=${l.nav_waze} target="_blank" rel="noopener noreferrer">${ICON.nav} Navigate</a>`;
+    if (this.navApp === "waze" && l.nav_waze) return html`<a class="btn primary nav" href=${l.nav_waze} target="_blank" rel="noopener noreferrer">${ICON.nav} ${t(this.lang, "navigate")}</a>`;
     if (this.navApp === "both") return html`${google}${waze}`;
     return google;
   }
@@ -236,34 +247,38 @@ export class DopFavTile extends LitElement {
     const c = route ? `var(--dop-${route.traffic_level === "yellow" ? "amber" : route.traffic_level})` : "var(--dop-muted)";
     const closedish = ["closed", "temporarily_closed", "permanently_closed"].includes(status);
     const l = f.links;
+    const lang = this.lang;
+    const status_text = statusLine(f, this.timeZone, lang);
+    const statusIcon = OPEN_STATES.includes(status) ? brandIcon("open-now", 16, "bi st") : SHUT_STATES.includes(status) ? brandIcon("closed-later", 16, "bi st") : nothing;
+    const tripIcon = this.travelMode === "walk" ? brandIcon("walking-distance", 18) : brandIcon("drive-parking", 18);
     const reserveIcon = l.reserve_kind === "call" ? ICON.phone : l.reserve_kind === "maps" ? brandIcon("restaurant-pin", 18) : brandIcon("reservation-booked", 18);
     return html`<article class=${closedish ? "closedish" : ""} style="--c:${c}">
       ${photo ? html`<div class="photo" style="background-image:url('${photo}')"></div>` : nothing}
       <button class="head" @click=${this._toggle} aria-expanded=${this.expanded ? "true" : "false"}>
-        <dop-open-ring .hours=${f.hours} .icon=${f.cuisine}></dop-open-ring>
+        <dop-open-ring .hours=${f.hours} .icon=${f.cuisine} .label=${status_text}></dop-open-ring>
         <div>
           <h3>${f.name}</h3>
-          <div class="sub">${[f.cuisine === "restaurant" ? "" : f.cuisine.charAt(0).toUpperCase() + f.cuisine.slice(1).replace(/_/g, " "), fmtDistance(f.distance_km)].filter(Boolean).join(", ")}</div>
-          <div class="status s-${status}">${statusLine(f, this.timeZone)}</div>
+          <div class="sub">${[f.cuisine === "restaurant" ? "" : cuisineLabel(f.cuisine, lang, f.cuisine.charAt(0).toUpperCase() + f.cuisine.slice(1).replace(/_/g, " ")), fmtDistance(f.distance_km)].filter(Boolean).join(", ")}</div>
+          <div class="status s-${status}">${statusIcon}${status_text}</div>
         </div>
         <div class="right">
           ${f.rating !== null ? html`<span class="rating">${ICON.star}${f.rating.toFixed(1)}</span>` : nothing}
           ${route
-            ? html`<span class="drive">${brandIcon("drive-parking", 18)}<span class="dot"></span>${Math.max(1, Math.round(route.duration_s / 60))} min
+            ? html`<span class="drive">${tripIcon}<span class="dot"></span>${fmtMinutes(route.duration_s, lang)}
                 ${route.delay_s >= 60 ? html`<span class="delay">+${Math.round(route.delay_s / 60)}</span>` : nothing}</span>`
             : nothing}
         </div>
       </button>
-      <dop-week-band .days=${f.week}></dop-week-band>
+      <dop-week-band .days=${f.week} .lang=${lang}></dop-week-band>
       ${this.expanded
         ? html`<div class="more">
             ${f.note ? html`<div class="note">${f.note}</div>` : nothing}
-            ${route ? html`<dop-traffic-bar .route=${route}></dop-traffic-bar>` : nothing}
+            ${route ? html`<dop-traffic-bar .route=${route} .lang=${lang} .mode=${this.travelMode}></dop-traffic-bar>` : nothing}
             ${f.week.length
               ? html`<div class="hours">
                   ${f.week.map(
-                    (d) => html`<span class=${d.today ? "t" : ""}>${d.weekday}${d.special ? " *" : ""}</span><span class=${d.today ? "t" : ""}
-                        >${!d.known ? "unknown" : d.open ? `${d.open} – ${d.close}` : "closed"}</span
+                    (d) => html`<span class=${d.today ? "t" : ""}>${weekdayShort(d.date, lang) || d.weekday}${d.special ? " *" : ""}</span><span class=${d.today ? "t" : ""}
+                        >${!d.known ? t(lang, "day_unknown") : d.open ? `${d.open} – ${d.close}` : t(lang, "day_closed")}</span
                       >`,
                   )}
                 </div>`
@@ -271,10 +286,10 @@ export class DopFavTile extends LitElement {
             ${f.address ? html`<div class="sub">${f.address}</div>` : nothing}
             <div class="actions">
               ${this._nav()}
-              ${l.reserve ? html`<a class="btn reserve" href=${l.reserve} target="_blank" rel="noopener noreferrer">${reserveIcon} ${RESERVE_LABEL[l.reserve_kind]}</a>` : nothing}
-              ${l.call && l.reserve_kind !== "call" ? html`<a class="btn" href=${l.call}>${ICON.phone} Call</a>` : nothing}
-              ${l.reserve_kind !== "maps" && l.maps ? html`<a class="btn" href=${l.maps} target="_blank" rel="noopener noreferrer">${brandIcon("restaurant-pin", 18)} Maps</a>` : nothing}
-              <button class="btn unfav" @click=${this._remove} aria-label="Remove from favourites" title="Remove from favourites">${ICON.heart(true)}</button>
+              ${l.reserve ? html`<a class="btn reserve" href=${l.reserve} target="_blank" rel="noopener noreferrer">${reserveIcon} ${t(lang, RESERVE_KEY[l.reserve_kind])}</a>` : nothing}
+              ${l.call && l.reserve_kind !== "call" ? html`<a class="btn" href=${l.call}>${ICON.phone} ${t(lang, "call")}</a>` : nothing}
+              ${l.reserve_kind !== "maps" && l.maps ? html`<a class="btn" href=${l.maps} target="_blank" rel="noopener noreferrer">${brandIcon("restaurant-pin", 18)} ${t(lang, "maps")}</a>` : nothing}
+              <button class="btn unfav" @click=${this._remove} aria-label=${t(lang, "remove_fav")} title=${t(lang, "remove_fav")}>${ICON.heart(true)}</button>
             </div>
           </div>`
         : nothing}

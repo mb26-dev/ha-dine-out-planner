@@ -1,0 +1,200 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dine Out Planner",
+        "description": "Saisis une clé API Google Maps Platform avec Places API (New) et Routes API activées.",
+        "data": {
+          "api_key": "Clé API"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "La clé API a été refusée. Vérifie que Places API (New) et Routes API sont activées pour elle.",
+      "cannot_connect": "Impossible de joindre Google. Réessaie plus tard."
+    },
+    "abort": {
+      "already_configured": "Dine Out Planner est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dine Out Planner",
+        "menu_options": {
+          "settings": "Réglages",
+          "favourites": "Gérer les favoris",
+          "import_links": "Importer des liens Google Maps"
+        }
+      },
+      "settings": {
+        "title": "Réglages",
+        "data": {
+          "persons": "Personnes (vous sortez manger ensemble)",
+          "notify_services": "Services de notification (tous reçoivent les rappels)",
+          "calendars": "Calendriers à vérifier",
+          "travel_mode": "Mode de déplacement",
+          "nav_app": "App de navigation",
+          "radius_km": "Rayon de proximité",
+          "lookahead_days": "Horizon du calendrier",
+          "event_duration_min": "Durée habituelle d'un repas",
+          "leave_buffer_min": "Marge avant le départ",
+          "refresh_time": "Mise à jour quotidienne des horaires",
+          "budget_enterprise": "Limite mensuelle par SKU Places",
+          "budget_routes": "Limite mensuelle pour Routes"
+        },
+        "data_description": {
+          "persons": "Le point de départ est la première personne avec une position récente, sinon la maison.",
+          "travel_mode": "Les itinéraires deux-roues sont facturés comme requête Routes Enterprise."
+        }
+      },
+      "favourites": {
+        "title": "Gérer les favoris",
+        "data": {
+          "favourite": "Favori"
+        }
+      },
+      "edit_favourite": {
+        "title": "Modifier {name}",
+        "data": {
+          "name": "Nom affiché",
+          "cuisine": "Cuisine",
+          "own_link": "Lien de réservation / contact personnel (LINE, WhatsApp, page de réservation)",
+          "note": "Note",
+          "delete": "Retirer ce favori"
+        }
+      },
+      "import_links": {
+        "title": "Importer des liens Google Maps",
+        "description": "Colle un lien Google Maps par ligne (les liens courts fonctionnent aussi).",
+        "data": {
+          "links": "Links"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "La clé API a été refusée.",
+      "cannot_connect": "Impossible de joindre Google. Réessaie plus tard.",
+      "invalid_link": "Utilise un lien qui commence par https://, http://, tel: ou line://."
+    },
+    "abort": {
+      "no_favourites": "Pas encore de favoris. Ajoute-en depuis la carte ou importe d'abord des liens."
+    }
+  },
+  "selector": {
+    "travel_mode": {
+      "options": {
+        "drive": "Voiture",
+        "two_wheeler": "Scooter / moto",
+        "walk": "À pied"
+      }
+    },
+    "nav_app": {
+      "options": {
+        "google": "Google Maps",
+        "waze": "Waze",
+        "both": "Les deux"
+      }
+    }
+  },
+  "issues": {
+    "invalid_api_key": {
+      "title": "Dine Out Planner : clé API Google refusée",
+      "description": "Google a refusé la clé API. Vérifie que Places API (New) et Routes API sont activées et la facturation active, puis reconfigure l'intégration."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "open": {
+        "name": "Ouvert"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "État",
+        "state": {
+          "open": "Ouvert",
+          "closing_soon": "Ferme bientôt",
+          "closed": "Fermé",
+          "opens_soon": "Ouvre bientôt",
+          "special_hours_today": "Horaires spéciaux aujourd'hui",
+          "temporarily_closed": "Fermé temporairement",
+          "permanently_closed": "Fermé définitivement",
+          "unknown": "Inconnu"
+        }
+      },
+      "travel_time": {
+        "name": "Temps de trajet"
+      },
+      "api_usage": {
+        "name": "Utilisation API de Dine Out Planner"
+      },
+      "next_dine_out": {
+        "name": "Prochain repas dehors"
+      },
+      "leave_by": {
+        "name": "Départ à"
+      }
+    }
+  },
+  "services": {
+    "search": {
+      "name": "Chercher des restaurants",
+      "description": "Chercher des restaurants par nom ou cuisine autour de la position actuelle du groupe.",
+      "fields": {
+        "query": {
+          "name": "Recherche",
+          "description": "Nom ou cuisine, par ex. italien."
+        },
+        "open_now": {
+          "name": "Ouvert maintenant",
+          "description": "Seulement les lieux ouverts maintenant."
+        },
+        "radius_km": {
+          "name": "Rayon",
+          "description": "Rayon de recherche."
+        }
+      }
+    },
+    "add_favourite": {
+      "name": "Ajouter un favori",
+      "description": "Ajouter un lieu aux favoris.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "Identifiant de lieu Google."
+        },
+        "name": {
+          "name": "Nom",
+          "description": "Nom affiché."
+        },
+        "cuisine": {
+          "name": "Cuisine",
+          "description": "Étiquette de cuisine."
+        }
+      }
+    },
+    "remove_favourite": {
+      "name": "Retirer le favori",
+      "description": "Retirer un lieu des favoris.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "Identifiant de lieu Google."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Actualiser les horaires",
+      "description": "Récupérer maintenant les horaires de tous les favoris."
+    },
+    "refresh_routes": {
+      "name": "Actualiser les trajets",
+      "description": "Récupérer maintenant les temps de trajet en direct des favoris proches."
+    },
+    "check_calendar": {
+      "name": "Vérifier le calendrier",
+      "description": "Parcourir maintenant les calendriers configurés à la recherche de rendez-vous au restaurant."
+    }
+  }
+}

@@ -7,10 +7,11 @@ import "./components/search-bar";
 import "./editor";
 import { cleanState } from "./sanitize";
 import { brandIcon } from "./brand";
+import { resolveLang, t, type Lang } from "./i18n";
 import { theme } from "./styles/theme";
 import type { CardConfig, FavouriteState, HomeAssistantLike, PlannerState, SearchResult } from "./types";
 
-export const CARD_VERSION = "0.1.2";
+export const CARD_VERSION = "0.2.0";
 const MAX_PHOTOS = 12;
 
 function prefersReducedMotion(): boolean {
@@ -56,6 +57,10 @@ export class DineOutPlannerCard extends LitElement {
   private _requested = new Set<string>();
   private _reduced = prefersReducedMotion();
 
+  private get _lang(): Lang {
+    return resolveLang(this._config, this.hass);
+  }
+
   static getConfigElement() {
     return document.createElement("dine-out-planner-card-editor");
   }
@@ -67,6 +72,7 @@ export class DineOutPlannerCard extends LitElement {
   setConfig(config: CardConfig) {
     this._config = { layout: "full", show_search: true, show_budget: true, default_tab: "nearby", ...config };
     this._tab = this._config.default_tab ?? "nearby";
+    this.setAttribute("frame", this._config.frame === "gold" ? "gold" : "default");
   }
 
   getCardSize() {
@@ -148,10 +154,7 @@ export class DineOutPlannerCard extends LitElement {
       this._results = res.results;
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
-      this._error =
-        code === "budget"
-          ? "Monthly search budget reached. Searching is paused until next month or until you raise the limit in the integration settings."
-          : "Google did not answer. Check the API key in the integration settings and try again.";
+      this._error = t(this._lang, code === "budget" ? "err_budget" : "err_google");
       this._results = null;
     } finally {
       this._busy = false;
@@ -166,14 +169,14 @@ export class DineOutPlannerCard extends LitElement {
       await addFavourite(this.hass, r.place_id, r.name, r.cuisine);
     } catch {
       this._results = this._results?.map((x) => (x.place_id === r.place_id ? { ...x, is_favourite: false } : x)) ?? null;
-      this._error = `Could not add ${r.name}. Try again.`;
+      this._error = t(this._lang, "err_add", { name: r.name });
     }
   }
 
   private async _remove(ev: CustomEvent<string>) {
     if (!this.hass) return;
     const f = this._state?.favourites.find((x) => x.place_id === ev.detail);
-    if (f && !window.confirm(`Remove ${f.name} from your favourites?`)) return;
+    if (f && !window.confirm(t(this._lang, "confirm_remove", { name: f.name }))) return;
     await removeFavourite(this.hass, ev.detail);
     this._expanded = null;
   }
@@ -193,10 +196,12 @@ export class DineOutPlannerCard extends LitElement {
   private _originText(): string {
     const o = this._state?.origin;
     if (!o) return "";
-    const home = (this.hass?.states?.["zone.home"]?.attributes?.friendly_name as string) || "Home";
-    if (o.source === "home") return `Distances from ${home}`;
-    if (o.source === "gps") return `Distances from your location (${Math.max(0, Math.round(o.age_min ?? 0))} min ago)`;
-    return "Distances from home (no live location)";
+    const lang = this._lang;
+    const zone = this.hass?.states?.["zone.home"]?.attributes?.friendly_name as string | undefined;
+    const home = !zone || zone === "Home" ? t(lang, "home") : zone;
+    if (o.source === "home") return t(lang, "origin_home", { home });
+    if (o.source === "gps") return t(lang, "origin_gps", { min: Math.max(0, Math.round(o.age_min ?? 0)) });
+    return t(lang, "origin_none");
   }
 
   static styles = [
@@ -211,6 +216,14 @@ export class DineOutPlannerCard extends LitElement {
         padding: 16px;
         background: var(--ha-card-background, var(--card-background-color));
         overflow: hidden;
+      }
+      /* Gold frame: the glowing dark card used across the rest of a gold-themed dashboard. */
+      :host([frame="gold"]) ha-card {
+        background: #1a1a1a;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 0 15px 3px rgba(255, 215, 0, 0.8);
+        margin: 8px 0;
       }
       header {
         display: flex;
@@ -354,6 +367,7 @@ export class DineOutPlannerCard extends LitElement {
   private _tiles(list: FavouriteState[]) {
     const s = this._state!;
     const tz = this.hass?.config?.time_zone;
+    const lang = this._lang;
     return html`<div class="grid">
       ${list.map(
         (f, i) => html`<dop-fav-tile
@@ -365,6 +379,8 @@ export class DineOutPlannerCard extends LitElement {
           .navApp=${s.nav_app}
           .photo=${this._photos[f.place_id] ?? f.photo}
           .timeZone=${tz}
+          .lang=${lang}
+          .travelMode=${s.travel_mode ?? "drive"}
         ></dop-fav-tile>`,
       )}
     </div>`;
@@ -379,7 +395,8 @@ export class DineOutPlannerCard extends LitElement {
     const tiles = this._visible();
     const nextFav = s.next_event ? s.favourites.find((f) => f.place_id === s.next_event!.place_id) ?? null : null;
     const pct = s.budget.max_pct;
-    return html`<ha-card
+    const lang = this._lang;
+    return html`<ha-card lang=${lang}
       @toggle=${this._toggle}
       @remove-favourite=${this._remove}
       @focus-place=${this._focus}
@@ -392,17 +409,17 @@ export class DineOutPlannerCard extends LitElement {
         <span class="origin">${this._originText()}</span>
       </header>
       <div class="stack">
-        <dop-event-banner .event=${s.next_event} .fav=${nextFav} .photo=${nextFav ? this._photos[nextFav.place_id] ?? null : null} .timeZone=${this.hass?.config?.time_zone}></dop-event-banner>
+        <dop-event-banner .event=${s.next_event} .fav=${nextFav} .photo=${nextFav ? this._photos[nextFav.place_id] ?? null : null} .timeZone=${this.hass?.config?.time_zone} .lang=${lang} .travelMode=${s.travel_mode ?? "drive"}></dop-event-banner>
         ${!compact && this._config.show_search
-          ? html`<dop-search-bar .cuisines=${s.cuisines} .results=${this._results} .busy=${this._busy} .error=${this._error}></dop-search-bar>`
+          ? html`<dop-search-bar .cuisines=${s.cuisines} .results=${this._results} .busy=${this._busy} .error=${this._error} .lang=${lang}></dop-search-bar>`
           : nothing}
         ${!compact
           ? html`<div class="tabs" role="tablist">
               <button class="tab" role="tab" aria-selected=${this._tab === "nearby" ? "true" : "false"} @click=${() => (this._tab = "nearby")}>
-                Nearby (${s.radius_km} km)
+                ${t(lang, "tab_nearby", { km: s.radius_km })}
               </button>
               <button class="tab" role="tab" aria-selected=${this._tab === "all" ? "true" : "false"} @click=${() => (this._tab = "all")}>
-                All favourites (${s.favourites.length})
+                ${t(lang, "tab_all", { n: s.favourites.length })}
               </button>
             </div>`
           : nothing}
@@ -411,13 +428,13 @@ export class DineOutPlannerCard extends LitElement {
           : html`<div class="empty">
               ${brandIcon("dine-out", 64, "bi hero")}
               ${s.favourites.length
-                ? html`<strong>No favourites near you.</strong>Switch to All favourites or search for a place around here.`
-                : html`<strong>Start your list.</strong>Search for a restaurant or a cuisine above and tap the heart to keep it here.`}
+                ? html`<strong>${t(lang, "empty_near_title")}</strong>${t(lang, "empty_near_body")}`
+                : html`<strong>${t(lang, "empty_start_title")}</strong>${t(lang, "empty_start_body")}`}
             </div>`}
       </div>
       ${this._config.show_budget && !compact
-        ? html`<footer title="Google Maps API calls this month, highest SKU">
-            API budget ${pct} %
+        ? html`<footer title=${t(lang, "budget_hint")}>
+            ${t(lang, "budget", { pct })}
             <span class="meter ${pct >= 80 ? "warn" : ""}"><span style="width:${Math.min(100, pct)}%"></span></span>
           </footer>`
         : nothing}

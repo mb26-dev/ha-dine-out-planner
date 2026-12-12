@@ -1,0 +1,200 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dine Out Planner",
+        "description": "Gib einen Google-Maps-Platform-API-Schlüssel ein, für den Places API (New) und Routes API aktiviert sind.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Der API-Schlüssel wurde abgelehnt. Prüfe, ob Places API (New) und Routes API dafür aktiviert sind.",
+      "cannot_connect": "Google ist nicht erreichbar. Versuche es später erneut."
+    },
+    "abort": {
+      "already_configured": "Dine Out Planner ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dine Out Planner",
+        "menu_options": {
+          "settings": "Einstellungen",
+          "favourites": "Favoriten verwalten",
+          "import_links": "Google-Maps-Links importieren"
+        }
+      },
+      "settings": {
+        "title": "Einstellungen",
+        "data": {
+          "persons": "Personen (ihr geht zusammen essen)",
+          "notify_services": "Benachrichtigungsdienste (alle erhalten Erinnerungen)",
+          "calendars": "Zu prüfende Kalender",
+          "travel_mode": "Verkehrsmittel",
+          "nav_app": "Navigations-App",
+          "radius_km": "Umkreis für „In der Nähe“",
+          "lookahead_days": "Kalender-Vorschau",
+          "event_duration_min": "Übliche Dauer eines Essens",
+          "leave_buffer_min": "Puffer bis zur Abfahrt",
+          "refresh_time": "Tägliche Aktualisierung der Öffnungszeiten",
+          "budget_enterprise": "Monatslimit pro Places-SKU",
+          "budget_routes": "Monatslimit für Routes"
+        },
+        "data_description": {
+          "persons": "Startpunkt ist die erste Person mit aktuellem Standort, sonst Zuhause.",
+          "travel_mode": "Routen für Zweiräder werden als Routes-Enterprise-Anfrage abgerechnet."
+        }
+      },
+      "favourites": {
+        "title": "Favoriten verwalten",
+        "data": {
+          "favourite": "Favorit"
+        }
+      },
+      "edit_favourite": {
+        "title": "{name} bearbeiten",
+        "data": {
+          "name": "Anzeigename",
+          "cuisine": "Küche",
+          "own_link": "Eigener Reservierungs-/Kontaktlink (LINE, WhatsApp, Buchungsseite)",
+          "note": "Notiz",
+          "delete": "Diesen Favoriten entfernen"
+        }
+      },
+      "import_links": {
+        "title": "Google-Maps-Links importieren",
+        "description": "Füge einen Google-Maps-Link pro Zeile ein (Kurzlinks funktionieren auch).",
+        "data": {
+          "links": "Links"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Der API-Schlüssel wurde abgelehnt.",
+      "cannot_connect": "Google ist nicht erreichbar. Versuche es später erneut.",
+      "invalid_link": "Verwende einen Link, der mit https://, http://, tel: oder line:// beginnt."
+    },
+    "abort": {
+      "no_favourites": "Noch keine Favoriten. Füge zuerst welche über die Karte hinzu oder importiere Links."
+    }
+  },
+  "selector": {
+    "travel_mode": {
+      "options": {
+        "drive": "Auto",
+        "two_wheeler": "Roller / Motorrad",
+        "walk": "Zu Fuß"
+      }
+    },
+    "nav_app": {
+      "options": {
+        "google": "Google Maps",
+        "waze": "Waze",
+        "both": "Beide"
+      }
+    }
+  },
+  "issues": {
+    "invalid_api_key": {
+      "title": "Dine Out Planner: Google-API-Schlüssel abgelehnt",
+      "description": "Google hat den API-Schlüssel abgelehnt. Prüfe, ob Places API (New) und Routes API aktiviert sind und die Abrechnung aktiv ist, und richte die Integration dann neu ein."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "open": {
+        "name": "Geöffnet"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "open": "Geöffnet",
+          "closing_soon": "Schließt bald",
+          "closed": "Geschlossen",
+          "opens_soon": "Öffnet bald",
+          "special_hours_today": "Heute Sonderöffnungszeiten",
+          "temporarily_closed": "Vorübergehend geschlossen",
+          "permanently_closed": "Dauerhaft geschlossen",
+          "unknown": "Unbekannt"
+        }
+      },
+      "travel_time": {
+        "name": "Fahrzeit"
+      },
+      "api_usage": {
+        "name": "Dine Out Planner API-Nutzung"
+      },
+      "next_dine_out": {
+        "name": "Nächstes Essen"
+      },
+      "leave_by": {
+        "name": "Losfahren um"
+      }
+    }
+  },
+  "services": {
+    "search": {
+      "name": "Restaurants suchen",
+      "description": "Restaurants nach Name oder Küche rund um den aktuellen Standort der Gruppe suchen.",
+      "fields": {
+        "query": {
+          "name": "Suchbegriff",
+          "description": "Name oder Küche, z. B. italienisch."
+        },
+        "open_now": {
+          "name": "Jetzt geöffnet",
+          "description": "Nur Orte, die gerade geöffnet sind."
+        },
+        "radius_km": {
+          "name": "Radius",
+          "description": "Suchradius."
+        }
+      }
+    },
+    "add_favourite": {
+      "name": "Favorit hinzufügen",
+      "description": "Einen Ort zu den Favoriten hinzufügen.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "Google-Place-ID."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Anzeigename."
+        },
+        "cuisine": {
+          "name": "Küche",
+          "description": "Küchen-Kennung."
+        }
+      }
+    },
+    "remove_favourite": {
+      "name": "Favorit entfernen",
+      "description": "Einen Ort aus den Favoriten entfernen.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "Google-Place-ID."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Öffnungszeiten aktualisieren",
+      "description": "Jetzt die Öffnungszeiten aller Favoriten abrufen."
+    },
+    "refresh_routes": {
+      "name": "Routen aktualisieren",
+      "description": "Jetzt Live-Fahrzeiten für Favoriten in der Nähe abrufen."
+    },
+    "check_calendar": {
+      "name": "Kalender prüfen",
+      "description": "Die eingestellten Kalender jetzt nach Restaurant-Terminen durchsuchen."
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dine Out Planner",
+        "description": "ใส่คีย์ API ของ Google Maps Platform ที่เปิดใช้ Places API (New) และ Routes API แล้ว",
+        "data": {
+          "api_key": "คีย์ API"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "คีย์ API ถูกปฏิเสธ ตรวจสอบว่าเปิดใช้ Places API (New) และ Routes API สำหรับคีย์นี้แล้ว",
+      "cannot_connect": "ติดต่อ Google ไม่ได้ ลองอีกครั้งภายหลัง"
+    },
+    "abort": {
+      "already_configured": "ตั้งค่า Dine Out Planner ไว้แล้ว"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dine Out Planner",
+        "menu_options": {
+          "settings": "การตั้งค่า",
+          "favourites": "จัดการร้านโปรด",
+          "import_links": "นำเข้าลิงก์ Google Maps"
+        }
+      },
+      "settings": {
+        "title": "การตั้งค่า",
+        "data": {
+          "persons": "บุคคล (ไปทานข้าวด้วยกัน)",
+          "notify_services": "บริการแจ้งเตือน (ทุกบริการได้รับการเตือน)",
+          "calendars": "ปฏิทินที่จะตรวจ",
+          "travel_mode": "วิธีเดินทาง",
+          "nav_app": "แอปนำทาง",
+          "radius_km": "รัศมีใกล้เคียง",
+          "lookahead_days": "จำนวนวันที่ตรวจปฏิทินล่วงหน้า",
+          "event_duration_min": "ระยะเวลามื้ออาหารโดยปกติ",
+          "leave_buffer_min": "เวลาเผื่อก่อนออกเดินทาง",
+          "refresh_time": "อัปเดตเวลาทำการรายวัน",
+          "budget_enterprise": "ขีดจำกัดรายเดือนต่อ SKU ของ Places",
+          "budget_routes": "ขีดจำกัดรายเดือนของ Routes"
+        },
+        "data_description": {
+          "persons": "จุดเริ่มต้นคือคนแรกที่มีตำแหน่งล่าสุด ถ้าไม่มีจะใช้บ้าน",
+          "travel_mode": "เส้นทางรถสองล้อคิดค่าบริการเป็นคำขอ Routes Enterprise"
+        }
+      },
+      "favourites": {
+        "title": "จัดการร้านโปรด",
+        "data": {
+          "favourite": "ร้านโปรด"
+        }
+      },
+      "edit_favourite": {
+        "title": "แก้ไข {name}",
+        "data": {
+          "name": "ชื่อที่แสดง",
+          "cuisine": "ประเภทอาหาร",
+          "own_link": "ลิงก์จอง / ติดต่อของคุณเอง (LINE, WhatsApp, หน้าจอง)",
+          "note": "บันทึก",
+          "delete": "นำร้านโปรดนี้ออก"
+        }
+      },
+      "import_links": {
+        "title": "นำเข้าลิงก์ Google Maps",
+        "description": "วางลิงก์ Google Maps บรรทัดละหนึ่งลิงก์ (ใช้ลิงก์สั้นได้)",
+        "data": {
+          "links": "Links"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "คีย์ API ถูกปฏิเสธ",
+      "cannot_connect": "ติดต่อ Google ไม่ได้ ลองอีกครั้งภายหลัง",
+      "invalid_link": "ใช้ลิงก์ที่ขึ้นต้นด้วย https://, http://, tel: หรือ line://"
+    },
+    "abort": {
+      "no_favourites": "ยังไม่มีร้านโปรด เพิ่มจากการ์ดหรือนำเข้าลิงก์ก่อน"
+    }
+  },
+  "selector": {
+    "travel_mode": {
+      "options": {
+        "drive": "รถยนต์",
+        "two_wheeler": "สกู๊ตเตอร์ / มอเตอร์ไซค์",
+        "walk": "เดิน"
+      }
+    },
+    "nav_app": {
+      "options": {
+        "google": "Google Maps",
+        "waze": "Waze",
+        "both": "ทั้งสองแอป"
+      }
+    }
+  },
+  "issues": {
+    "invalid_api_key": {
+      "title": "Dine Out Planner: Google ปฏิเสธคีย์ API",
+      "description": "Google ปฏิเสธคีย์ API ตรวจสอบว่าเปิดใช้ Places API (New) และ Routes API และการเรียกเก็บเงินใช้งานได้ แล้วตั้งค่าการเชื่อมต่อใหม่"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "open": {
+        "name": "เปิด"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "สถานะ",
+        "state": {
+          "open": "เปิด",
+          "closing_soon": "ใกล้ปิด",
+          "closed": "ปิด",
+          "opens_soon": "ใกล้เปิด",
+          "special_hours_today": "วันนี้เปิดเวลาพิเศษ",
+          "temporarily_closed": "ปิดชั่วคราว",
+          "permanently_closed": "ปิดถาวร",
+          "unknown": "ไม่ทราบ"
+        }
+      },
+      "travel_time": {
+        "name": "เวลาเดินทาง"
+      },
+      "api_usage": {
+        "name": "การใช้ API ของ Dine Out Planner"
+      },
+      "next_dine_out": {
+        "name": "มื้อนอกบ้านครั้งถัดไป"
+      },
+      "leave_by": {
+        "name": "ออกเดินทางเวลา"
+      }
+    }
+  },
+  "services": {
+    "search": {
+      "name": "ค้นหาร้านอาหาร",
+      "description": "ค้นหาร้านอาหารตามชื่อหรือประเภทอาหารรอบตำแหน่งปัจจุบันของกลุ่ม",
+      "fields": {
+        "query": {
+          "name": "คำค้นหา",
+          "description": "ชื่อหรือประเภทอาหาร เช่น italian"
+        },
+        "open_now": {
+          "name": "เปิดอยู่",
+          "description": "เฉพาะร้านที่เปิดอยู่ตอนนี้"
+        },
+        "radius_km": {
+          "name": "รัศมี",
+          "description": "รัศมีค้นหา"
+        }
+      }
+    },
+    "add_favourite": {
+      "name": "เพิ่มร้านโปรด",
+      "description": "เพิ่มสถานที่เป็นร้านโปรด",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "รหัสสถานที่ของ Google"
+        },
+        "name": {
+          "name": "ชื่อ",
+          "description": "ชื่อที่แสดง"
+        },
+        "cuisine": {
+          "name": "ประเภทอาหาร",
+          "description": "แท็กประเภทอาหาร"
+        }
+      }
+    },
+    "remove_favourite": {
+      "name": "นำร้านโปรดออก",
+      "description": "นำสถานที่ออกจากร้านโปรด",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "รหัสสถานที่ของ Google"
+        }
+      }
+    },
+    "refresh": {
+      "name": "รีเฟรชเวลาทำการ",
+      "description": "ดึงเวลาทำการของร้านโปรดทั้งหมดตอนนี้"
+    },
+    "refresh_routes": {
+      "name": "รีเฟรชเส้นทาง",
+      "description": "ดึงเวลาเดินทางสดของร้านโปรดที่อยู่ใกล้ตอนนี้"
+    },
+    "check_calendar": {
+      "name": "ตรวจปฏิทิน",
+      "description": "ตรวจปฏิทินที่ตั้งไว้เพื่อหานัดที่ร้านอาหารตอนนี้"
+    }
+  }
+}

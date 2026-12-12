@@ -2,10 +2,13 @@ import { LitElement, css, html, nothing } from "lit";
 import { fmtDistance } from "../format";
 import { cleanResult } from "../sanitize";
 import { ICON, cuisineIcon } from "../icons";
+import { brandIcon, type BrandIcon } from "../brand";
+import { cuisineLabel, t, type Lang } from "../i18n";
 import { theme } from "../styles/theme";
 import type { Cuisine, SearchResult } from "../types";
 
 const CHIP_TAGS = ["italian", "thai", "japanese", "seafood", "steak", "mexican", "indian", "cafe", "bar"];
+const CHIP_BRAND: Record<string, BrandIcon> = { cafe: "breakfast-coffee", seafood: "seafood-grill", thai: "street-food" };
 
 export class DopSearchBar extends LitElement {
   static properties = {
@@ -13,6 +16,7 @@ export class DopSearchBar extends LitElement {
     results: { attribute: false },
     busy: { type: Boolean },
     error: { attribute: false },
+    lang: { attribute: false },
     _query: { state: true },
     _openNow: { state: true },
     _radius: { state: true },
@@ -21,6 +25,7 @@ export class DopSearchBar extends LitElement {
   results: SearchResult[] | null = null;
   busy = false;
   error: string | null = null;
+  lang: Lang = "en";
   _query = "";
   _openNow = false;
   _radius = 5;
@@ -82,6 +87,11 @@ export class DopSearchBar extends LitElement {
         width: 1px;
         margin: 4px 2px;
         background: var(--dop-glass-edge);
+      }
+      .chip img {
+        width: 18px;
+        height: 18px;
+        margin: -2px 0;
       }
       .chip svg {
         width: 16px;
@@ -186,7 +196,8 @@ export class DopSearchBar extends LitElement {
   };
 
   private _chip(c: Cuisine) {
-    this._query = c.label;
+    // Show the chip in the card's language, search with the label the backend matches cuisines on.
+    this._query = cuisineLabel(c.tag, this.lang, c.label);
     this._emit(c.label);
   }
 
@@ -200,24 +211,27 @@ export class DopSearchBar extends LitElement {
   }
 
   render() {
+    const lang = this.lang;
     const chips = CHIP_TAGS.map((t) => this.cuisines.find((c) => c.tag === t)).filter(Boolean) as Cuisine[];
     return html`<div class="box" role="search">
         ${ICON.search}
-        <input .value=${this._query} @input=${this._onInput} @keydown=${this._key} placeholder="Find a restaurant or a cuisine" aria-label="Find a restaurant or a cuisine" enterkeyhint="search" />
-        <button type="button" class="close" ?hidden=${!(this.results || this._query)} @click=${this._clear} aria-label="Clear search">${ICON.close}</button>
+        <input .value=${this._query} @input=${this._onInput} @keydown=${this._key} placeholder=${t(lang, "search_placeholder")} aria-label=${t(lang, "search_placeholder")} enterkeyhint="search" />
+        <button type="button" class="close" ?hidden=${!(this.results || this._query)} @click=${this._clear} aria-label=${t(lang, "clear_search")}>${ICON.close}</button>
       </div>
       <div class="chips">
-          <button type="button" class="chip radius" aria-label=${`Search radius ${this._radius} km, tap to change`} @click=${this._cycleRadius}>${this._radius} km</button>
-          <button type="button" class="chip" aria-pressed=${this._openNow ? "true" : "false"} @click=${() => (this._openNow = !this._openNow)}>Open now</button>
+          <button type="button" class="chip radius" aria-label=${t(lang, "radius_hint", { km: this._radius })} @click=${this._cycleRadius}>${this._radius} km</button>
+          <button type="button" class="chip" aria-pressed=${this._openNow ? "true" : "false"} @click=${() => (this._openNow = !this._openNow)}>${t(lang, "open_now")}</button>
           <span class="sep" aria-hidden="true"></span>
         ${chips.map(
-          (c) => html`<button class="chip" aria-pressed=${this._query === c.label ? "true" : "false"} @click=${() => this._chip(c)}>
-            ${cuisineIcon(c.icon)}${c.label}
-          </button>`,
+          (c) => {
+            const label = cuisineLabel(c.tag, lang, c.label);
+            const icon = CHIP_BRAND[c.tag] ? brandIcon(CHIP_BRAND[c.tag], 18) : cuisineIcon(c.icon);
+            return html`<button class="chip" aria-pressed=${this._query === label ? "true" : "false"} @click=${() => this._chip(c)}>${icon}${label}</button>`;
+          },
         )}
       </div>
       ${this.busy
-        ? html`<div class="results"><div class="msg">Searching nearby…</div></div>`
+        ? html`<div class="results"><div class="msg">${t(lang, "searching")}</div></div>`
         : this.error
           ? html`<div class="results"><div class="msg">${this.error}</div></div>`
           : this.results
@@ -229,17 +243,17 @@ export class DopSearchBar extends LitElement {
                         <div>
                           <div class="name">${r.name}</div>
                           <div class="meta">
-                            ${r.open_now === true ? html`<span class="open">Open now</span>` : r.open_now === false ? html`<span class="shut">Closed now</span>` : "Hours unknown"},
+                            ${r.open_now === true ? html`<span class="open">${t(lang, "open_now")}</span>` : r.open_now === false ? html`<span class="shut">${t(lang, "closed_now")}</span>` : t(lang, "hours_unknown")},
                             ${fmtDistance(r.distance_km)}${r.address ? `, ${r.address}` : ""}
                           </div>
                         </div>
                         <span class="meta">${r.rating !== null ? `★ ${r.rating.toFixed(1)}` : ""}</span>
-                        <button class="heart" @click=${() => this._add(r)} ?disabled=${r.is_favourite} aria-label=${r.is_favourite ? "Already a favourite" : `Add ${r.name} to favourites`}>
+                        <button class="heart" @click=${() => this._add(r)} ?disabled=${r.is_favourite} aria-label=${r.is_favourite ? t(lang, "already_fav") : t(lang, "add_fav", { name: r.name })}>
                           ${ICON.heart(r.is_favourite)}
                         </button>
                       </div>`,
                     )
-                  : html`<div class="msg">Nothing found in this radius. Try a larger radius or another word.</div>`}
+                  : html`<div class="msg">${t(lang, "nothing_found")}</div>`}
               </div>`
             : nothing}`;
   }

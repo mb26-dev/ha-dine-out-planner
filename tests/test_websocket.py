@@ -40,7 +40,8 @@ async def test_ws_state_shape(hass, setup, hass_ws_client):
     msg = await ws.receive_json()
     assert msg["success"]
     r = msg["result"]
-    assert set(r) >= {"origin", "favourites", "next_event", "budget", "cuisines", "nav_app"}
+    assert set(r) >= {"origin", "favourites", "next_event", "budget", "cuisines", "nav_app", "travel_mode"}
+    assert r["travel_mode"] == "drive"
     fav = r["favourites"][0]
     assert set(fav) >= {"place_id", "name", "cuisine", "note", "hours", "week", "rating", "rating_count", "route", "links", "photo", "distance_km"}
     assert len(fav["week"]) == 7
@@ -131,3 +132,13 @@ async def test_service_check_calendar_wraps_google_errors(hass, setup):
     entry.runtime_data.planner.scan = boom
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(DOMAIN, "check_calendar", {}, blocking=True)
+
+
+async def test_ws_search_drops_results_outside_the_radius(hass, setup, hass_ws_client):
+    _, m = setup
+    m.post(SEARCH, payload=load_fixture("text_search.json"))
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "dine_out_planner/search", "query": "pasta", "open_now": False, "radius_km": 1})
+    msg = await ws.receive_json()
+    assert msg["success"], msg
+    assert [r["name"] for r in msg["result"]["results"]] == ["Roma Ao Nang"]

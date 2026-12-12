@@ -189,3 +189,84 @@ describe("brand icons", () => {
     expect(q(el, '.empty img[src$="dine-out.svg"]')).not.toBeNull();
   });
 });
+
+describe("translations", () => {
+  it("tile speaks the language it is given", async () => {
+    const el = await mount("dop-fav-tile", { fav: fav(), expanded: true, navApp: "google", lang: "de" });
+    expect(q(el, ".status")!.textContent).toContain("Geöffnet bis 22:00");
+    expect(q(el, ".sub")!.textContent).toContain("Italienisch");
+    expect((q(el, "a.nav") as HTMLElement).textContent).toContain("Navigieren");
+    expect((q(el, "a.reserve") as HTMLElement).textContent).toContain("Anrufen");
+    expect(q(el, ".hours")!.textContent).toMatch(/Do/);
+  });
+
+  it("week band shows localized weekday names from the date", async () => {
+    const el = await mount("dop-week-band", { days: fav().week, lang: "fr" });
+    expect(qa(el, ".day > span")[0].textContent).toMatch(/^ve/i);
+  });
+
+  it("banner pill and search bar are translated", async () => {
+    const banner = await mount("dop-event-banner", { event: event({ status: "closed" }), lang: "es" });
+    expect(q(banner, ".pill")!.textContent).toContain("Cerrado ese día");
+    await import("./search-bar");
+    const bar = await mount<any>("dop-search-bar", { cuisines: state().cuisines, lang: "th" });
+    expect((q(bar, "input") as HTMLInputElement).placeholder).toBe("ค้นหาร้านอาหารหรือประเภทอาหาร");
+    expect(bar.shadowRoot.textContent).toContain("อิตาเลียน");
+  });
+
+  it("card follows the user's language and the card setting overrides it", async () => {
+    const el = await mount<any>("dine-out-planner-card", {});
+    el.setConfig({ type: "custom:dine-out-planner-card" });
+    el.hass = { ...fakeHass(state()), language: "de" };
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(qa(el, ".tab")[1].textContent).toContain("Alle Favoriten (1)");
+    el.setConfig({ type: "custom:dine-out-planner-card", language: "zh" });
+    await el.updateComplete;
+    expect(qa(el, ".tab")[1].textContent).toContain("全部收藏 (1)");
+  });
+});
+
+describe("more brand icons", () => {
+  it("status uses open-now / closed-later and walking uses walking-distance", async () => {
+    const open = await mount("dop-fav-tile", { fav: fav(), expanded: false, navApp: "google" });
+    expect(q(open, '.status img[src$="open-now.svg"]')).not.toBeNull();
+    const shut = await mount("dop-fav-tile", { fav: fav({ hours: { ...fav().hours!, status: "closed", is_open: false } }), expanded: false, navApp: "google" });
+    expect(q(shut, '.status img[src$="closed-later.svg"]')).not.toBeNull();
+    const walk = await mount("dop-fav-tile", { fav: fav(), expanded: false, navApp: "google", travelMode: "walk" });
+    expect(q(walk, '.drive img[src$="walking-distance.svg"]')).not.toBeNull();
+  });
+
+  it("banner icon follows the time of day", async () => {
+    const { mealIcon } = await import("./event-banner");
+    expect(mealIcon(8)).toBe("breakfast-coffee");
+    expect(mealIcon(13)).toBe("lunch-sun");
+    expect(mealIcon(19)).toBe("dinner-evening");
+  });
+
+  it("search chips for cafe, seafood and thai use the illustrated icons", async () => {
+    await import("./search-bar");
+    const cuisines = [
+      { tag: "cafe", label: "Café", icon: "cafe" },
+      { tag: "seafood", label: "Seafood", icon: "seafood" },
+      { tag: "thai", label: "Thai", icon: "thai" },
+    ];
+    const bar = await mount<any>("dop-search-bar", { cuisines });
+    expect(q(bar, '.chip img[src$="breakfast-coffee.svg"]')).not.toBeNull();
+    expect(q(bar, '.chip img[src$="seafood-grill.svg"]')).not.toBeNull();
+    expect(q(bar, '.chip img[src$="street-food.svg"]')).not.toBeNull();
+  });
+});
+
+describe("frame option", () => {
+  it("is plain by default and gold when chosen", async () => {
+    const el = await mount<any>("dine-out-planner-card", {});
+    el.setConfig({ type: "custom:dine-out-planner-card" });
+    el.hass = fakeHass(state());
+    await el.updateComplete;
+    expect(el.getAttribute("frame")).toBe("default");
+    el.setConfig({ type: "custom:dine-out-planner-card", frame: "gold" });
+    await el.updateComplete;
+    expect(el.getAttribute("frame")).toBe("gold");
+  });
+});

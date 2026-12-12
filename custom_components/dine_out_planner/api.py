@@ -8,7 +8,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
 from .budget import Priority
-from .const import CONF_NAV_APP, CONF_RADIUS, DOMAIN
+from .const import CONF_NAV_APP, CONF_RADIUS, CONF_TRAVEL_MODE, DOMAIN
 from .cuisine import as_list, from_place_types, match_query
 from .favourites import Favourite
 from .hours import week
@@ -76,6 +76,7 @@ def build_state(rt) -> dict:
         "budget": {"max_pct": rt.budget.max_pct(), "usage": rt.budget.usage()},
         "cuisines": as_list(),
         "nav_app": coord.options[CONF_NAV_APP],
+        "travel_mode": str(coord.options.get(CONF_TRAVEL_MODE) or "drive").lower(),
         "now": dt_util.now().isoformat(),
     }
 
@@ -92,6 +93,9 @@ async def search(rt, query: str, open_now: bool = False, radius_km: float | None
     for p in places:
         loc = p.get("location") or {}
         dist = distance_km(origin.lat, origin.lng, loc["latitude"], loc["longitude"]) if loc else None
+        if dist is not None and dist > radius:
+            # Google treats the radius as a preference; the chip promises a limit.
+            continue
         results.append(
             {
                 "place_id": p["id"],

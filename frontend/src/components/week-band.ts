@@ -1,4 +1,5 @@
 import { LitElement, css, html } from "lit";
+import { t, weekdayShort, type Lang } from "../i18n";
 import type { DayBand } from "../types";
 
 function minutes(t: string | null): number | null {
@@ -9,8 +10,9 @@ function minutes(t: string | null): number | null {
 
 /** Seven slim bars: each bar's lit span is that day's opening window. */
 export class DopWeekBand extends LitElement {
-  static properties = { days: { attribute: false } };
+  static properties = { days: { attribute: false }, lang: { attribute: false } };
   days: DayBand[] = [];
+  lang: Lang = "en";
 
   static styles = css`
     :host {
@@ -68,10 +70,12 @@ export class DopWeekBand extends LitElement {
         const left = o !== null ? (o / 1440) * 100 : 0;
         const width = o !== null && c !== null ? ((c - o) / 1440) * 100 : 0;
         const closed = d.known && o === null;
-        const title = closed ? `${d.weekday}: closed` : d.known ? `${d.weekday}: ${d.open} – ${d.close}` : `${d.weekday}: hours unknown`;
+        const name = weekdayShort(d.date, this.lang) || d.weekday;
+        const short = this.lang === "zh" || this.lang === "th" ? name : name.slice(0, 2);
+        const title = closed ? `${name}: ${t(this.lang, "day_closed")}` : d.known ? `${name}: ${d.open} – ${d.close}` : `${name}: ${t(this.lang, "day_hours_unknown")}`;
         return html`<div class="day ${d.today ? "today" : ""} ${d.special ? "special" : ""} ${closed ? "closed" : ""}" title=${title}>
           <div class="bar">${width ? html`<span class="fill" style="left:${left}%;width:${width}%"></span>` : ""}</div>
-          <span>${d.weekday.slice(0, 2)}${d.special ? html`<span class="star" aria-label="special hours">*</span>` : ""}</span>
+          <span>${short}${d.special ? html`<span class="star" aria-label=${t(this.lang, "special_hours")}>*</span>` : ""}</span>
         </div>`;
       })}
     </div>`;

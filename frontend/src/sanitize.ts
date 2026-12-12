@@ -79,6 +79,7 @@ export function cleanState(s: PlannerState): PlannerState {
     favourites: (s.favourites ?? []).map(cleanFav),
     next_event: cleanEvent(s.next_event),
     radius_km: num(s.radius_km) ?? 30,
+    travel_mode: s.travel_mode === "walk" || s.travel_mode === "two_wheeler" ? s.travel_mode : "drive",
     budget: { ...s.budget, max_pct: Math.max(0, Math.round(num(s.budget?.max_pct) ?? 0)) },
   };
 }

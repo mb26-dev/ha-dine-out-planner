@@ -1,7 +1,8 @@
 import { LitElement, css, html, nothing } from "lit";
 import { fmtCountdown, fmtTime, safeImage } from "../format";
 import { cleanEvent, cleanFav } from "../sanitize";
-import { brandIcon } from "../brand";
+import { brandIcon, type BrandIcon } from "../brand";
+import { intlLocale, t, type Lang } from "../i18n";
 import { ICON } from "../icons";
 import { theme } from "../styles/theme";
 import type { FavouriteState, NextEvent } from "../types";
@@ -9,18 +10,34 @@ import "./traffic-bar";
 
 const DAY_MS = 24 * 3600e3;
 
+/** Illustration for the meal: breakfast before 11, lunch until 16, dinner after. */
+export function mealIcon(hour: number): BrandIcon {
+  if (hour < 11) return "breakfast-coffee";
+  if (hour < 16) return "lunch-sun";
+  return "dinner-evening";
+}
+
+function localHour(iso: string, tz?: string): number {
+  const h = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: tz }).format(new Date(iso));
+  return Number.parseInt(h, 10) % 24;
+}
+
 export class DopEventBanner extends LitElement {
   static properties = {
     event: { attribute: false },
     fav: { attribute: false },
     photo: { attribute: false },
     timeZone: { attribute: false },
+    lang: { attribute: false },
+    travelMode: { attribute: false },
     _now: { state: true },
   };
   event: NextEvent | null = null;
   fav: FavouriteState | null = null;
   photo: string | null = null;
   timeZone?: string;
+  lang: Lang = "en";
+  travelMode = "drive";
   _now = Date.now();
   private _timer?: number;
 
@@ -180,6 +197,7 @@ export class DopEventBanner extends LitElement {
     const start = new Date(e.start).getTime();
     if (start - this._now > DAY_MS || new Date(e.end).getTime() < this._now) return nothing;
     const tz = this.timeZone;
+    const lang = this.lang;
     const leave = e.leave_by ? new Date(e.leave_by) : null;
     const span = 3 * 3600e3;
     const frac = leave ? Math.max(0, Math.min(1, (leave.getTime() - this._now) / span)) : 0;
@@ -188,47 +206,47 @@ export class DopEventBanner extends LitElement {
     let pill: { c: string; text: string };
     switch (e.status) {
       case "closed":
-        pill = { c: "var(--dop-red)", text: "⛔ Closed that day" };
+        pill = { c: "var(--dop-red)", text: `⛔ ${t(lang, "pill_closed")}` };
         break;
       case "closes_early": {
         const after = e.closes_at ? Math.round((new Date(e.closes_at).getTime() - start) / 60000) : 0;
-        pill = { c: "var(--dop-amber)", text: `⚠ Closes ${fmtTime(e.closes_at, tz)}, ${after} min after arrival` };
+        pill = { c: "var(--dop-amber)", text: `⚠ ${t(lang, "pill_closes_early", { t: fmtTime(e.closes_at, tz), n: after })}` };
         break;
       }
       case "special_hours":
-        pill = { c: "var(--dop-amber)", text: "⚠ Special hours that day" };
+        pill = { c: "var(--dop-amber)", text: `⚠ ${t(lang, "pill_special")}` };
         break;
       case "unknown":
-        pill = { c: "var(--dop-muted)", text: "Hours not listed on Google" };
+        pill = { c: "var(--dop-muted)", text: t(lang, "hours_not_listed") };
         break;
       default:
-        pill = { c: "var(--dop-green)", text: "✅ Open at that time" };
+        pill = { c: "var(--dop-green)", text: `✅ ${t(lang, "pill_open")}` };
     }
     const reserve = this.fav ? cleanFav(this.fav).links : null;
-    return html`<section class="banner" aria-label="Next dine out">
+    return html`<section class="banner" aria-label=${t(lang, "next_dine_out")}>
       ${photo ? html`<div class="bg" style="background-image:url('${photo}')"></div>` : nothing}
       <div class="count">
         <svg viewBox="0 0 104 104" width="104" height="104"><circle class="bg-c" cx="52" cy="52" r=${r}></circle><circle class="fg-c" cx="52" cy="52" r=${r} stroke-dasharray=${circ} stroke-dashoffset=${circ * (1 - frac)}></circle></svg>
         <div>
-          <div class="big">${leave ? fmtCountdown(leave, new Date(this._now)) : fmtTime(e.start, tz)}</div>
-          <div class="small">${leave ? (leave.getTime() > this._now ? "until you leave" : "leave") : "table time"}</div>
+          <div class="big">${leave ? (leave.getTime() > this._now ? fmtCountdown(leave, new Date(this._now)) : t(lang, "now")) : fmtTime(e.start, tz)}</div>
+          <div class="small">${leave ? (leave.getTime() > this._now ? t(lang, "until_leave") : t(lang, "leave")) : t(lang, "table_time")}</div>
         </div>
       </div>
       <div class="info">
-        <h2>${brandIcon("dinner-evening", 30, "bi head")}${e.name}</h2>
-        <div class="when">${e.summary}, ${new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: tz }).format(new Date(e.start))}${leave ? `, leave by ${fmtTime(e.leave_by, tz)}` : ""}</div>
+        <h2>${brandIcon(mealIcon(localHour(e.start, tz)), 30, "bi head")}${e.name}</h2>
+        <div class="when">${e.summary}, ${new Intl.DateTimeFormat(intlLocale(lang), { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).format(new Date(e.start))}${leave ? `, ${t(lang, "leave_by", { t: fmtTime(e.leave_by, tz) })}` : ""}</div>
         <div class="pill" style="--c:${pill.c}">${pill.text}</div>
-        ${e.route ? html`<dop-traffic-bar .route=${e.route}></dop-traffic-bar>` : nothing}
+        ${e.route ? html`<dop-traffic-bar .route=${e.route} .lang=${lang} .mode=${this.travelMode}></dop-traffic-bar>` : nothing}
         <div class="actions">
-          ${e.nav ? html`<a class="btn primary" href=${e.nav} target="_blank" rel="noopener noreferrer">${ICON.nav} Navigate</a>` : nothing}
+          ${e.nav ? html`<a class="btn primary" href=${e.nav} target="_blank" rel="noopener noreferrer">${ICON.nav} ${t(lang, "navigate")}</a>` : nothing}
           ${reserve && reserve.reserve
             ? html`<a class="btn" href=${reserve.reserve} target="_blank" rel="noopener noreferrer">${reserve.reserve_kind === "call" ? ICON.phone : ICON.calendar}
-                ${reserve.reserve_kind === "call" ? "Call" : reserve.reserve_kind === "maps" ? "Maps" : "Reserve"}</a>`
+                ${t(lang, reserve.reserve_kind === "call" ? "call" : reserve.reserve_kind === "maps" ? "maps" : "reserve")}</a>`
             : nothing}
         </div>
       </div>
       ${e.alternatives.length
-        ? html`<div class="alts"><span>Open instead</span>${e.alternatives.map((a) => html`<button class="alt" @click=${() => this._focus(a.place_id)}>${a.name}</button>`)}</div>`
+        ? html`<div class="alts"><span>${t(lang, "open_instead")}</span>${e.alternatives.map((a) => html`<button class="alt" @click=${() => this._focus(a.place_id)}>${a.name}</button>`)}</div>`
         : nothing}
     </section>`;
   }

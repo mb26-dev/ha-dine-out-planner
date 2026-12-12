@@ -106,6 +106,7 @@ export interface PlannerState {
   budget: { max_pct: number; usage: Record<string, { count: number; limit: number; pct: number; warn: boolean }> };
   cuisines: Cuisine[];
   nav_app: "google" | "waze" | "both";
+  travel_mode?: "drive" | "two_wheeler" | "walk";
   now: string;
 }
 
@@ -127,6 +128,8 @@ export interface CardConfig {
   show_budget?: boolean;
   show_search?: boolean;
   default_tab?: "nearby" | "all";
+  language?: string;
+  frame?: "default" | "gold";
 }
 
 export interface HomeAssistantLike {
@@ -137,5 +140,6 @@ export interface HomeAssistantLike {
   states: Record<string, { state: string; attributes: Record<string, unknown> }>;
   config: { time_zone: string };
   locale?: { language: string };
+  language?: string;
   themes?: { darkMode?: boolean };
 }

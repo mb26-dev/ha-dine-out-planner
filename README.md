@@ -2,7 +2,7 @@
 
 <p align="center">
 <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
-<a href="https://github.com/mb26-dev/ha-dine-out-planner/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-dine-out-planner/main/.github/badge-release.svg" alt="Release v0.1.2"></a>
+<a href="https://github.com/mb26-dev/ha-dine-out-planner/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-dine-out-planner/main/.github/badge-release.svg" alt="Release v0.2.0"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
 <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
 </p>
@@ -25,6 +25,7 @@ Your favourite restaurants in Home Assistant: is it open right now, how long doe
 - **Navigation and reservation**: Google Maps or Waze, your own reservation link (LINE, WhatsApp, booking page), the restaurant's website or a call.
 - **Follows you when you travel**: distances and the *Nearby* tab use the first person of your group with a fresh location, and home otherwise.
 - **Automations**: one device per favourite with `binary_sensor.dop_<name>_open`, `sensor.dop_<name>_status` and `sensor.dop_<name>_travel_time`, plus `sensor.dine_out_planner_next_dine_out`, `sensor.dine_out_planner_leave_by` and the events `dine_out_planner_leave_now`, `dine_out_planner_event_problem` and `dine_out_planner_favourite_closed_permanently`.
+- **Six languages**: card, settings and push notifications in English, German, Spanish, French, Chinese (Simplified) and Thai. The card follows each user's Home Assistant language, or a language you set per card.
 - **Budget guard**: every Google request is counted per month. Searches, photos and route lists stop before the limit you set; calendar reminders keep working a little longer.
 
 ## Installation
@@ -63,6 +64,8 @@ title: Dining out
 | `default_tab` | `nearby` | `all` starts with all favourites instead of the ones nearby |
 | `show_search` | `true` | Search field and cuisine chips |
 | `show_budget` | `true` | Monthly API usage in the footer |
+| `frame` | `default` | `gold` gives the card a dark background with a glowing gold frame, for gold-themed dashboards |
+| `language` | `auto` | `en`, `de`, `es`, `fr`, `zh` or `th`; `auto` follows the user's Home Assistant language |
 
 ## Google API key
 

@@ -5,10 +5,11 @@ import type { HoursSnapshot } from "../types";
 
 /** The signature element: a lit ring showing how much of today's opening is left. */
 export class DopOpenRing extends LitElement {
-  static properties = { hours: { attribute: false }, icon: {}, size: { type: Number } };
+  static properties = { hours: { attribute: false }, icon: {}, size: { type: Number }, label: { attribute: false } };
   hours: HoursSnapshot | null = null;
   icon = "restaurant";
   size = 52;
+  label = "";
 
   static styles = css`
     :host {
@@ -84,7 +85,7 @@ export class DopOpenRing extends LitElement {
     const r = 22;
     const c = 2 * Math.PI * r;
     const f = status === "opens_soon" ? 0.08 : ringFraction(this.hours);
-    return html`<div class="ring s-${status}" style="width:${this.size}px;height:${this.size}px" role="img" aria-label=${status.replace(/_/g, " ")}>
+    return html`<div class="ring s-${status}" style="width:${this.size}px;height:${this.size}px" role="img" aria-label=${this.label || status.replace(/_/g, " ")}>
       ${svg`<svg class="track" viewBox="0 0 50 50" width="100%" height="100%"><circle class="bg" cx="25" cy="25" r=${r}></circle><circle class="fg" cx="25" cy="25" r=${r} stroke-dasharray=${c} stroke-dashoffset=${c * (1 - f)}></circle></svg>`}
       <span class="glyph">${cuisineIcon(this.icon)}</span>
     </div>`;

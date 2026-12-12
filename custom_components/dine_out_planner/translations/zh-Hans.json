@@ -1,0 +1,200 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dine Out Planner",
+        "description": "输入已启用 Places API (New) 和 Routes API 的 Google Maps Platform API 密钥。",
+        "data": {
+          "api_key": "API 密钥"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "API 密钥被拒绝。请确认已为其启用 Places API (New) 和 Routes API。",
+      "cannot_connect": "无法连接 Google。请稍后重试。"
+    },
+    "abort": {
+      "already_configured": "Dine Out Planner 已设置。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dine Out Planner",
+        "menu_options": {
+          "settings": "设置",
+          "favourites": "管理收藏",
+          "import_links": "导入 Google Maps 链接"
+        }
+      },
+      "settings": {
+        "title": "设置",
+        "data": {
+          "persons": "人员（你们一起外出用餐）",
+          "notify_services": "通知服务（全部接收提醒）",
+          "calendars": "要检查的日历",
+          "travel_mode": "出行方式",
+          "nav_app": "导航应用",
+          "radius_km": "附近半径",
+          "lookahead_days": "日历预查天数",
+          "event_duration_min": "默认用餐时长",
+          "leave_buffer_min": "出发前预留时间",
+          "refresh_time": "每日营业时间更新",
+          "budget_enterprise": "每个 Places SKU 的每月上限",
+          "budget_routes": "Routes 每月上限"
+        },
+        "data_description": {
+          "persons": "起点为第一个有最新位置的人，否则为家。",
+          "travel_mode": "两轮车路线按 Routes Enterprise 请求计费。"
+        }
+      },
+      "favourites": {
+        "title": "管理收藏",
+        "data": {
+          "favourite": "收藏"
+        }
+      },
+      "edit_favourite": {
+        "title": "编辑 {name}",
+        "data": {
+          "name": "显示名称",
+          "cuisine": "菜系",
+          "own_link": "自定义预订 / 联系链接（LINE、WhatsApp、预订页面）",
+          "note": "备注",
+          "delete": "移除此收藏"
+        }
+      },
+      "import_links": {
+        "title": "导入 Google Maps 链接",
+        "description": "每行粘贴一个 Google Maps 链接（短链接也可以）。",
+        "data": {
+          "links": "Links"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "API 密钥被拒绝。",
+      "cannot_connect": "无法连接 Google。请稍后重试。",
+      "invalid_link": "请使用以 https://、http://、tel: 或 line:// 开头的链接。"
+    },
+    "abort": {
+      "no_favourites": "还没有收藏。请先在卡片中添加或导入链接。"
+    }
+  },
+  "selector": {
+    "travel_mode": {
+      "options": {
+        "drive": "汽车",
+        "two_wheeler": "踏板车 / 摩托车",
+        "walk": "步行"
+      }
+    },
+    "nav_app": {
+      "options": {
+        "google": "Google Maps",
+        "waze": "Waze",
+        "both": "两者"
+      }
+    }
+  },
+  "issues": {
+    "invalid_api_key": {
+      "title": "Dine Out Planner：Google API 密钥被拒绝",
+      "description": "Google 拒绝了 API 密钥。请确认已启用 Places API (New) 和 Routes API 且结算有效，然后重新配置此集成。"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "open": {
+        "name": "营业中"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "状态",
+        "state": {
+          "open": "营业中",
+          "closing_soon": "即将打烊",
+          "closed": "已打烊",
+          "opens_soon": "即将开门",
+          "special_hours_today": "今日特殊营业时间",
+          "temporarily_closed": "暂停营业",
+          "permanently_closed": "永久停业",
+          "unknown": "未知"
+        }
+      },
+      "travel_time": {
+        "name": "行程时间"
+      },
+      "api_usage": {
+        "name": "Dine Out Planner API 用量"
+      },
+      "next_dine_out": {
+        "name": "下次外出用餐"
+      },
+      "leave_by": {
+        "name": "出发时间"
+      }
+    }
+  },
+  "services": {
+    "search": {
+      "name": "搜索餐厅",
+      "description": "在小组当前位置附近按名称或菜系搜索餐厅。",
+      "fields": {
+        "query": {
+          "name": "搜索词",
+          "description": "名称或菜系，例如 italian。"
+        },
+        "open_now": {
+          "name": "营业中",
+          "description": "仅显示当前营业的地点。"
+        },
+        "radius_km": {
+          "name": "半径",
+          "description": "搜索半径。"
+        }
+      }
+    },
+    "add_favourite": {
+      "name": "添加收藏",
+      "description": "将地点加入收藏。",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "Google 地点 ID。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "显示名称。"
+        },
+        "cuisine": {
+          "name": "菜系",
+          "description": "菜系标签。"
+        }
+      }
+    },
+    "remove_favourite": {
+      "name": "移除收藏",
+      "description": "将地点从收藏中移除。",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "Google 地点 ID。"
+        }
+      }
+    },
+    "refresh": {
+      "name": "刷新营业时间",
+      "description": "立即获取所有收藏的营业时间。"
+    },
+    "refresh_routes": {
+      "name": "刷新路线",
+      "description": "立即获取附近收藏的实时行程时间。"
+    },
+    "check_calendar": {
+      "name": "检查日历",
+      "description": "立即扫描已配置的日历中的餐厅日程。"
+    }
+  }
+}
