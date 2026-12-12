@@ -173,7 +173,12 @@ describe("hostile data", () => {
 
 describe("brand icons", () => {
   it("banner shows the dinner icon and tiles show action icons", async () => {
-    const banner = await mount("dop-event-banner", { event: event() });
+    // Next 19:00 in Bangkok that is between 1 h and 25 h away, so the banner shows and it is dinner time.
+    const start = new Date(Date.now() + 3600e3);
+    start.setUTCMinutes(0, 0, 0);
+    while (start.getUTCHours() !== 12) start.setUTCHours(start.getUTCHours() + 1);
+    const ev = event({ start: start.toISOString(), end: new Date(start.getTime() + 5400e3).toISOString(), leave_by: null });
+    const banner = await mount("dop-event-banner", { event: ev, timeZone: "Asia/Bangkok" });
     expect(q(banner, 'img[src$="/dine_out_planner/icons/dinner-evening.svg"]')).not.toBeNull();
     const tile = await mount("dop-fav-tile", { fav: fav({ links: { ...fav().links, reserve: "https://book.example", reserve_kind: "website" } }), expanded: true, navApp: "google" });
     expect(q(tile, 'a.reserve img[src$="reservation-booked.svg"]')).not.toBeNull();
