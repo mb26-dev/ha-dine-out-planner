@@ -1,0 +1,39 @@
+search:
+  fields:
+    query:
+      required: true
+      example: italian
+      selector:
+        text:
+    open_now:
+      default: false
+      selector:
+        boolean:
+    radius_km:
+      selector:
+        number:
+          min: 0.5
+          max: 50
+          step: 0.5
+          unit_of_measurement: km
+add_favourite:
+  fields:
+    place_id:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    cuisine:
+      selector:
+        text:
+remove_favourite:
+  fields:
+    place_id:
+      required: true
+      selector:
+        text:
+refresh:
+refresh_routes:
+check_calendar:

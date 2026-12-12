@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from . import services, websocket
+
 from .budget import BudgetGuard
-from .const import CONF_API_KEY, CONF_BUDGET
+from .const import CONF_API_KEY, CONF_BUDGET, DOMAIN
 from .coordinator import DineOutCoordinator
 from .favourites import FavouriteStore
 from .google_client import GoogleClient
@@ -14,6 +17,14 @@ from .planner import Planner
 from .runtime import DineOutConfigEntry, DineOutRuntime
 
 PLATFORMS = ["sensor", "binary_sensor"]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register websocket commands and services once."""
+    websocket.async_register(hass)
+    services.async_register(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: DineOutConfigEntry) -> bool:

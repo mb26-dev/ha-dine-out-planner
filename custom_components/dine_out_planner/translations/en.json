@@ -135,5 +135,65 @@
         "name": "Leave by"
       }
     }
+  },
+  "services": {
+    "search": {
+      "name": "Search restaurants",
+      "description": "Search restaurants by name or cuisine around the group's current location.",
+      "fields": {
+        "query": {
+          "name": "Query",
+          "description": "Name or cuisine, e.g. italian."
+        },
+        "open_now": {
+          "name": "Open now",
+          "description": "Only places open right now."
+        },
+        "radius_km": {
+          "name": "Radius",
+          "description": "Search radius."
+        }
+      }
+    },
+    "add_favourite": {
+      "name": "Add favourite",
+      "description": "Add a place to the favourites.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "Google place ID."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Display name."
+        },
+        "cuisine": {
+          "name": "Cuisine",
+          "description": "Cuisine tag."
+        }
+      }
+    },
+    "remove_favourite": {
+      "name": "Remove favourite",
+      "description": "Remove a place from the favourites.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "Google place ID."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Refresh opening hours",
+      "description": "Fetch opening hours for all favourites now."
+    },
+    "refresh_routes": {
+      "name": "Refresh routes",
+      "description": "Fetch live travel times for nearby favourites now."
+    },
+    "check_calendar": {
+      "name": "Check calendar",
+      "description": "Scan the configured calendars for restaurant events now."
+    }
   }
 }
