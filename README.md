@@ -2,7 +2,7 @@
 
 <p align="center">
 <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
-<a href="https://github.com/mb26-dev/ha-dine-out-planner/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-dine-out-planner/main/.github/badge-release.svg" alt="Release v0.1.1"></a>
+<a href="https://github.com/mb26-dev/ha-dine-out-planner/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-dine-out-planner/main/.github/badge-release.svg" alt="Release v0.1.2"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
 <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
 </p>

@@ -67,7 +67,7 @@ class DineOutCoordinator(DataUpdateCoordinator[DineOutData]):
         await self.refresh_details()
         hh, mm = (int(x) for x in str(self.options[CONF_REFRESH_TIME]).split(":")[:2])
         self._unsubs.append(async_track_time_change(self.hass, self._daily, hour=hh, minute=mm, second=0))
-        self._unsubs.append(async_track_time_interval(self.hass, lambda _now: self.tick(), timedelta(minutes=1)))
+        self._unsubs.append(async_track_time_interval(self.hass, self._on_minute, timedelta(minutes=1)))
         self.runtime.store.add_listener(self._favourites_changed)
 
     @callback
@@ -149,6 +149,10 @@ class DineOutCoordinator(DataUpdateCoordinator[DineOutData]):
                     notification_id=f"{DOMAIN}_{fav.place_id}_closed",
                 )
         self.async_update_listeners()
+
+    @callback
+    def _on_minute(self, _now) -> None:
+        self.tick()
 
     @callback
     def tick(self) -> None:

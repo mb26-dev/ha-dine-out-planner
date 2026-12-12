@@ -174,3 +174,9 @@ async def test_failed_route_refresh_not_retried_every_minute(coord, hass):
             await hass.async_block_till_done()
         posts = [k for k in m.requests if k[0] == "POST"]
         assert len(m.requests[posts[0]]) == 2  # first success + one failed retry, not three
+
+
+async def test_minute_timer_runs_in_event_loop(coord):
+    from homeassistant.core import is_callback
+
+    assert is_callback(coord._on_minute)
