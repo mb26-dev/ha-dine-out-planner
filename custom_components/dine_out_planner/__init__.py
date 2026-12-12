@@ -12,6 +12,8 @@ from .google_client import GoogleClient
 from .options import get_options
 from .runtime import DineOutConfigEntry, DineOutRuntime
 
+PLATFORMS = ["sensor", "binary_sensor"]
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: DineOutConfigEntry) -> bool:
     """Set up Dine Out Planner from a config entry."""
@@ -26,6 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DineOutConfigEntry) -> b
     rt.coordinator = DineOutCoordinator(hass, entry, rt, opts)
     await rt.coordinator.async_start()
     entry.async_on_unload(rt.coordinator.async_shutdown_listeners)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
@@ -36,6 +39,8 @@ async def _async_update_listener(hass: HomeAssistant, entry: DineOutConfigEntry)
 
 async def async_unload_entry(hass: HomeAssistant, entry: DineOutConfigEntry) -> bool:
     """Unload a config entry."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     await entry.runtime_data.budget.async_save()
     await entry.runtime_data.store.async_save()
     return True

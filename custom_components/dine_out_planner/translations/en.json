@@ -4,14 +4,18 @@
       "user": {
         "title": "Dine Out Planner",
         "description": "Enter a Google Maps Platform API key with Places API (New) and Routes API enabled.",
-        "data": {"api_key": "API key"}
+        "data": {
+          "api_key": "API key"
+        }
       }
     },
     "error": {
       "invalid_auth": "The API key was rejected. Check that Places API (New) and Routes API are enabled for it.",
       "cannot_connect": "Could not reach Google. Try again later."
     },
-    "abort": {"already_configured": "Dine Out Planner is already set up."}
+    "abort": {
+      "already_configured": "Dine Out Planner is already set up."
+    }
   },
   "options": {
     "step": {
@@ -44,7 +48,12 @@
           "travel_mode": "Two-wheeler routing is billed as a Routes Enterprise request."
         }
       },
-      "favourites": {"title": "Manage favourites", "data": {"favourite": "Favourite"}},
+      "favourites": {
+        "title": "Manage favourites",
+        "data": {
+          "favourite": "Favourite"
+        }
+      },
       "edit_favourite": {
         "title": "Edit {name}",
         "data": {
@@ -58,23 +67,73 @@
       "import_links": {
         "title": "Import Google Maps links",
         "description": "Paste one Google Maps link per line (short links work too).",
-        "data": {"links": "Links"}
+        "data": {
+          "links": "Links"
+        }
       }
     },
     "error": {
       "invalid_auth": "The API key was rejected.",
       "cannot_connect": "Could not reach Google. Try again later."
     },
-    "abort": {"no_favourites": "No favourites yet. Add some from the card or import links first."}
+    "abort": {
+      "no_favourites": "No favourites yet. Add some from the card or import links first."
+    }
   },
   "selector": {
-    "travel_mode": {"options": {"DRIVE": "Car", "TWO_WHEELER": "Scooter / motorbike", "WALK": "Walking"}},
-    "nav_app": {"options": {"google": "Google Maps", "waze": "Waze", "both": "Both"}}
+    "travel_mode": {
+      "options": {
+        "DRIVE": "Car",
+        "TWO_WHEELER": "Scooter / motorbike",
+        "WALK": "Walking"
+      }
+    },
+    "nav_app": {
+      "options": {
+        "google": "Google Maps",
+        "waze": "Waze",
+        "both": "Both"
+      }
+    }
   },
   "issues": {
     "invalid_api_key": {
       "title": "Dine Out Planner: Google API key rejected",
       "description": "Google rejected the API key. Check that Places API (New) and Routes API are enabled and billing is active, then reconfigure the integration."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "open": {
+        "name": "Open"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "open": "Open",
+          "closing_soon": "Closing soon",
+          "closed": "Closed",
+          "opens_soon": "Opens soon",
+          "special_hours_today": "Special hours today",
+          "temporarily_closed": "Temporarily closed",
+          "permanently_closed": "Permanently closed",
+          "unknown": "Unknown"
+        }
+      },
+      "travel_time": {
+        "name": "Travel time"
+      },
+      "api_usage": {
+        "name": "Dine Out Planner API usage"
+      },
+      "next_dine_out": {
+        "name": "Next dine out"
+      },
+      "leave_by": {
+        "name": "Leave by"
+      }
     }
   }
 }
