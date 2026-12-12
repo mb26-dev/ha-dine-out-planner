@@ -275,3 +275,21 @@ class GoogleClient:
             radius = 500
         results = await self.text_search(name, lat, lng, radius, None, False, Priority.CRITICAL)
         return results[0]["id"] if results else None
+
+
+async def validate_key(session: aiohttp.ClientSession, api_key: str, lat: float, lng: float) -> None:
+    """Check the key with an IDs-only text search (Essentials, not budgeted)."""
+    body = {
+        "textQuery": "restaurant",
+        "pageSize": 1,
+        "locationBias": {"circle": {"center": {"latitude": lat, "longitude": lng}, "radius": 1000.0}},
+    }
+    headers = {"X-Goog-Api-Key": api_key, "X-Goog-FieldMask": "places.id", "Content-Type": "application/json"}
+    try:
+        async with session.post(f"{PLACES}/places:searchText", json=body, headers=headers, timeout=TIMEOUT) as resp:
+            if resp.status in (400, 401, 403):
+                raise GoogleAuthError(f"HTTP {resp.status}")
+            if resp.status >= 400:
+                raise GoogleApiError(f"HTTP {resp.status}")
+    except aiohttp.ClientError as err:
+        raise GoogleApiError(type(err).__name__) from err

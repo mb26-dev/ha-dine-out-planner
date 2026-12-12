@@ -1,0 +1,44 @@
+"""Option defaults and helpers."""
+from __future__ import annotations
+
+from .budget import SkuClass
+from .const import (
+    CONF_BUDGET,
+    CONF_CALENDARS,
+    CONF_EVENT_DURATION,
+    CONF_LEAVE_BUFFER,
+    CONF_LOOKAHEAD,
+    CONF_NAV_APP,
+    CONF_NOTIFY,
+    CONF_PERSONS,
+    CONF_RADIUS,
+    CONF_REFRESH_TIME,
+    CONF_TRAVEL_MODE,
+    DEFAULT_BUDGET_ENTERPRISE,
+    DEFAULT_EVENT_DURATION_MIN,
+    DEFAULT_LEAVE_BUFFER_MIN,
+    DEFAULT_LOOKAHEAD_DAYS,
+    DEFAULT_PERSONS,
+    DEFAULT_RADIUS_KM,
+    DEFAULT_REFRESH_TIME,
+)
+
+DEFAULT_OPTIONS = {
+    CONF_PERSONS: list(DEFAULT_PERSONS),
+    CONF_NOTIFY: [],
+    CONF_CALENDARS: [],
+    CONF_TRAVEL_MODE: "DRIVE",
+    CONF_NAV_APP: "google",
+    CONF_RADIUS: DEFAULT_RADIUS_KM,
+    CONF_LOOKAHEAD: DEFAULT_LOOKAHEAD_DAYS,
+    CONF_EVENT_DURATION: DEFAULT_EVENT_DURATION_MIN,
+    CONF_LEAVE_BUFFER: DEFAULT_LEAVE_BUFFER_MIN,
+    CONF_REFRESH_TIME: DEFAULT_REFRESH_TIME,
+    CONF_BUDGET: {str(s): DEFAULT_BUDGET_ENTERPRISE for s in SkuClass},
+}
+
+
+def get_options(options: dict) -> dict:
+    merged = {**DEFAULT_OPTIONS, **(options or {})}
+    merged[CONF_BUDGET] = {**DEFAULT_OPTIONS[CONF_BUDGET], **(options or {}).get(CONF_BUDGET, {})}
+    return merged

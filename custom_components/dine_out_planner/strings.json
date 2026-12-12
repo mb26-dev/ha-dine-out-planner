@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dine Out Planner",
+        "description": "Enter a Google Maps Platform API key with Places API (New) and Routes API enabled.",
+        "data": {"api_key": "API key"}
+      }
+    },
+    "error": {
+      "invalid_auth": "The API key was rejected. Check that Places API (New) and Routes API are enabled for it.",
+      "cannot_connect": "Could not reach Google. Try again later."
+    },
+    "abort": {"already_configured": "Dine Out Planner is already set up."}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dine Out Planner",
+        "menu_options": {
+          "settings": "Settings",
+          "favourites": "Manage favourites",
+          "import_links": "Import Google Maps links"
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "data": {
+          "persons": "People (you dine out together)",
+          "notify_services": "Notify services (all receive reminders)",
+          "calendars": "Calendars to check",
+          "travel_mode": "Travel mode",
+          "nav_app": "Navigation app",
+          "radius_km": "Nearby radius",
+          "lookahead_days": "Calendar look-ahead",
+          "event_duration_min": "Default dinner duration",
+          "leave_buffer_min": "Leave-by buffer",
+          "refresh_time": "Daily opening-hours refresh",
+          "budget_enterprise": "Monthly limit per Places SKU",
+          "budget_routes": "Monthly limit for Routes"
+        },
+        "data_description": {
+          "persons": "The origin is the first person with a fresh location; otherwise home.",
+          "travel_mode": "Two-wheeler routing is billed as a Routes Enterprise request."
+        }
+      },
+      "favourites": {"title": "Manage favourites", "data": {"favourite": "Favourite"}},
+      "edit_favourite": {
+        "title": "Edit {name}",
+        "data": {
+          "name": "Display name",
+          "cuisine": "Cuisine",
+          "own_link": "Own reservation / contact link (LINE, WhatsApp, booking page)",
+          "note": "Note",
+          "delete": "Remove this favourite"
+        }
+      },
+      "import_links": {
+        "title": "Import Google Maps links",
+        "description": "Paste one Google Maps link per line (short links work too).",
+        "data": {"links": "Links"}
+      }
+    },
+    "error": {
+      "invalid_auth": "The API key was rejected.",
+      "cannot_connect": "Could not reach Google. Try again later."
+    },
+    "abort": {"no_favourites": "No favourites yet. Add some from the card or import links first."}
+  },
+  "selector": {
+    "travel_mode": {"options": {"DRIVE": "Car", "TWO_WHEELER": "Scooter / motorbike", "WALK": "Walking"}},
+    "nav_app": {"options": {"google": "Google Maps", "waze": "Waze", "both": "Both"}}
+  },
+  "issues": {
+    "invalid_api_key": {
+      "title": "Dine Out Planner: Google API key rejected",
+      "description": "Google rejected the API key. Check that Places API (New) and Routes API are enabled and billing is active, then reconfigure the integration."
+    }
+  }
+}
