@@ -113,8 +113,8 @@ class DineOutOptionsFlow(OptionsFlow):
                 vol.Optional(CONF_CALENDARS, default=opts[CONF_CALENDARS]): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="calendar", multiple=True)
                 ),
-                vol.Required(CONF_TRAVEL_MODE, default=opts[CONF_TRAVEL_MODE]): selector.SelectSelector(
-                    selector.SelectSelectorConfig(options=["DRIVE", "TWO_WHEELER", "WALK"], translation_key="travel_mode")
+                vol.Required(CONF_TRAVEL_MODE, default=str(opts[CONF_TRAVEL_MODE]).lower()): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=["drive", "two_wheeler", "walk"], translation_key="travel_mode")
                 ),
                 vol.Required(CONF_NAV_APP, default=opts[CONF_NAV_APP]): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=["google", "waze", "both"], translation_key="nav_app")

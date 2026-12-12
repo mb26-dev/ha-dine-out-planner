@@ -147,3 +147,22 @@ async def test_name_only_link_is_biased_to_home(client):
         assert await client.resolve_maps_link("https://www.google.com/maps/search/?api=1&query=Roma") == "ChIJ_roma"
         body = list(m.requests.values())[0][0].kwargs["json"]
     assert body["locationBias"]["circle"]["center"] == {"latitude": 8.03, "longitude": 98.82}
+
+
+async def test_lowercase_travel_mode_is_sent_uppercase(client):
+    with aioresponses() as m:
+        m.post("https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix", payload=load_fixture("route_matrix.json")[:1])
+        await client.route_matrix((8.0, 98.8), ["a"], "two_wheeler", Priority.NORMAL)
+        body = list(m.requests.values())[0][0].kwargs["json"]
+    assert body["travelMode"] == "TWO_WHEELER"
+    assert body["routingPreference"] == "TRAFFIC_AWARE"
+
+
+def test_translation_keys_are_lowercase():
+    import json
+    from pathlib import Path
+
+    for f in ("strings.json", "translations/en.json"):
+        data = json.loads((Path("custom_components/dine_out_planner") / f).read_text())
+        for opts in (s["options"] for s in data["selector"].values()):
+            assert all(k == k.lower() for k in opts), opts

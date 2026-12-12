@@ -84,9 +84,9 @@
   "selector": {
     "travel_mode": {
       "options": {
-        "DRIVE": "Car",
-        "TWO_WHEELER": "Scooter / motorbike",
-        "WALK": "Walking"
+        "drive": "Car",
+        "two_wheeler": "Scooter / motorbike",
+        "walk": "Walking"
       }
     },
     "nav_app": {

@@ -201,6 +201,7 @@ class GoogleClient:
     ) -> dict[str, RouteInfo]:
         if not destinations:
             return {}
+        mode = mode.upper()
         body: dict[str, Any] = {
             "origins": [{"waypoint": _latlng(*origin)}],
             "destinations": [{"waypoint": {"placeId": pid}} for pid in destinations],
@@ -219,6 +220,7 @@ class GoogleClient:
     async def route(
         self, origin: tuple[float, float], place_id: str, mode: str, departure: datetime | None, priority: Priority
     ) -> RouteInfo:
+        mode = mode.upper()
         body: dict[str, Any] = {
             "origin": _latlng(*origin),
             "destination": {"placeId": place_id},
