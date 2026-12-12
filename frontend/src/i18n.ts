@@ -650,10 +650,10 @@ export function intlLocale(lang: Lang): string {
 }
 
 /** Short weekday name for a YYYY-MM-DD date, independent of the browser's zone. */
-export function weekdayShort(date: string, lang: Lang): string {
+export function weekdayShort(date: string, lang: Lang, style: "short" | "narrow" = "short"): string {
   const d = new Date(`${date}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat(INTL[lang], { weekday: "short", timeZone: "UTC" }).format(d);
+  return new Intl.DateTimeFormat(INTL[lang], { weekday: style, timeZone: "UTC" }).format(d);
 }
 
 export function cuisineLabel(tag: string, lang: Lang, fallback: string): string {

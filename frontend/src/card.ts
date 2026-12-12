@@ -11,7 +11,7 @@ import { resolveLang, t, type Lang } from "./i18n";
 import { theme } from "./styles/theme";
 import type { CardConfig, FavouriteState, HomeAssistantLike, PlannerState, SearchResult } from "./types";
 
-export const CARD_VERSION = "0.2.0";
+export const CARD_VERSION = "0.2.1";
 const MAX_PHOTOS = 12;
 
 function prefersReducedMotion(): boolean {

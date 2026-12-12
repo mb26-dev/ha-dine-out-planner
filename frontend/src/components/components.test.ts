@@ -210,6 +210,11 @@ describe("translations", () => {
     expect(qa(el, ".day > span")[0].textContent).toMatch(/^ve/i);
   });
 
+  it("week band uses the short Thai day abbreviations", async () => {
+    const el = await mount("dop-week-band", { days: fav().week, lang: "th" });
+    expect(qa(el, ".day > span").map((x) => x.textContent!.trim())).toEqual(["ศ", "ส", "อา*", "จ", "อ", "พ", "พฤ"]);
+  });
+
   it("banner pill and search bar are translated", async () => {
     const banner = await mount("dop-event-banner", { event: event({ status: "closed" }), lang: "es" });
     expect(q(banner, ".pill")!.textContent).toContain("Cerrado ese día");

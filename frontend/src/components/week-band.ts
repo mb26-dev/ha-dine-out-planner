@@ -71,7 +71,8 @@ export class DopWeekBand extends LitElement {
         const width = o !== null && c !== null ? ((c - o) / 1440) * 100 : 0;
         const closed = d.known && o === null;
         const name = weekdayShort(d.date, this.lang) || d.weekday;
-        const short = this.lang === "zh" || this.lang === "th" ? name : name.slice(0, 2);
+        // Thai short names are whole words, its narrow form is the usual abbreviation.
+        const short = this.lang === "th" ? weekdayShort(d.date, "th", "narrow") || name : this.lang === "zh" ? name : name.slice(0, 2);
         const title = closed ? `${name}: ${t(this.lang, "day_closed")}` : d.known ? `${name}: ${d.open} – ${d.close}` : `${name}: ${t(this.lang, "day_hours_unknown")}`;
         return html`<div class="day ${d.today ? "today" : ""} ${d.special ? "special" : ""} ${closed ? "closed" : ""}" title=${title}>
           <div class="bar">${width ? html`<span class="fill" style="left:${left}%;width:${width}%"></span>` : ""}</div>
