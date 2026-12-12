@@ -40,10 +40,35 @@ export function fmtDistance(km: number | null | undefined): string {
 }
 
 export function fmtTime(iso: string | null | undefined, timeZone?: string): string {
-  if (!iso) return "";
+  if (!iso || typeof iso !== "string") return "";
+  // Times carry the restaurant's own offset: show that wall-clock time, not HA's zone.
+  const own = /T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:[+-]\d{2}:\d{2})$/.exec(iso);
+  if (own) return `${own[1]}:${own[2]}`;
+  if (Number.isNaN(new Date(iso).getTime())) return "";
   return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone }).format(new Date(iso));
 }
 
 export function fmtDay(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone }).format(new Date(iso));
+}
+
+/** Links from data: plain web addresses only; tel:/line:// only where a contact link is expected. */
+export function safeUrl(value: unknown, allowContact = false): string {
+  if (typeof value !== "string") return "";
+  const v = value.trim();
+  if (/^https?:\/\//i.test(v)) return v;
+  if (allowContact && /^(tel:[+\d\s()-]+$|line:\/\/)/i.test(v)) return v;
+  return "";
+}
+
+/** Image URLs that go into CSS url(): https only, no characters that could leave the url(). */
+export function safeImage(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const v = value.trim();
+  return /^https:\/\/[^\s'"()\\<>]+$/i.test(v) ? v : "";
+}
+
+export function num(value: unknown): number | null {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
+  return Number.isFinite(n) ? n : null;
 }

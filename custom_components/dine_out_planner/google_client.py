@@ -131,6 +131,7 @@ class GoogleClient:
         self._key = api_key
         self.budget = budget
         self._lang = language
+        self.home: tuple[float, float] | None = None
 
     def _headers(self, mask: str) -> dict:
         return {"X-Goog-Api-Key": self._key, "X-Goog-FieldMask": mask, "Content-Type": "application/json"}
@@ -269,7 +270,7 @@ class GoogleClient:
         if not name:
             return None
         if lat is None:
-            lat, lng = 0.0, 0.0
+            lat, lng = self.home or (0.0, 0.0)
             radius = 50000
         else:
             radius = 500

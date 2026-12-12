@@ -34,3 +34,29 @@ describe("format", () => {
     expect(fmtTime("2026-12-18T21:30:00+07:00", "Asia/Bangkok")).toBe("21:30");
   });
 });
+
+describe("safety and restaurant time", () => {
+  it("shows the restaurant's own wall-clock time, not HA's time zone", async () => {
+    const { fmtTime } = await import("./format");
+    expect(fmtTime("2026-12-18T22:00:00+01:00", "Asia/Bangkok")).toBe("22:00");
+  });
+
+  it("only allows safe link schemes", async () => {
+    const { safeUrl } = await import("./format");
+    expect(safeUrl("https://maps.google.com/x")).toBe("https://maps.google.com/x");
+    expect(safeUrl("javascript:alert(1)")).toBe("");
+    expect(safeUrl(" JaVaScRiPt:alert(1)")).toBe("");
+    expect(safeUrl("tel:+6675123456")).toBe("");
+    expect(safeUrl("tel:+6675123456", true)).toBe("tel:+6675123456");
+    expect(safeUrl("line://ti/p/@roma", true)).toBe("line://ti/p/@roma");
+    expect(safeUrl(42 as any)).toBe("");
+  });
+
+  it("only allows https image urls without quotes or brackets", async () => {
+    const { safeImage } = await import("./format");
+    expect(safeImage("https://lh3.googleusercontent.com/p/abc")).toBe("https://lh3.googleusercontent.com/p/abc");
+    expect(safeImage("https://x/a');background:url(//evil")).toBe("");
+    expect(safeImage("http://x/a.jpg")).toBe("");
+    expect(safeImage(null)).toBe("");
+  });
+});

@@ -138,3 +138,12 @@ async def test_photo_url_has_no_key(client):
         url = await client.photo_url("places/ChIJ_roma/photos/AbC123")
     assert url == "https://lh3.googleusercontent.com/p/abc"
     assert KEY not in url
+
+
+async def test_name_only_link_is_biased_to_home(client):
+    client.home = (8.03, 98.82)
+    with aioresponses() as m:
+        m.post("https://places.googleapis.com/v1/places:searchText", payload=load_fixture("text_search.json"))
+        assert await client.resolve_maps_link("https://www.google.com/maps/search/?api=1&query=Roma") == "ChIJ_roma"
+        body = list(m.requests.values())[0][0].kwargs["json"]
+    assert body["locationBias"]["circle"]["center"] == {"latitude": 8.03, "longitude": 98.82}

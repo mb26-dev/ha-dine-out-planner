@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
-import { fmtDistance, fmtTime } from "../format";
+import { fmtDistance, fmtTime, safeImage } from "../format";
+import { cleanFav } from "../sanitize";
 import { ICON } from "../icons";
 import { theme } from "../styles/theme";
 import type { FavouriteState } from "../types";
@@ -217,16 +218,18 @@ export class DopFavTile extends LitElement {
   }
 
   private _nav() {
-    const l = this.fav.links;
-    const google = html`<a class="btn primary nav" href=${l.nav_google} target="_blank" rel="noopener">${ICON.nav} Navigate</a>`;
-    const waze = l.nav_waze ? html`<a class="btn waze" href=${l.nav_waze} target="_blank" rel="noopener">${ICON.nav} Waze</a>` : nothing;
-    if (this.navApp === "waze" && l.nav_waze) return html`<a class="btn primary nav" href=${l.nav_waze} target="_blank" rel="noopener">${ICON.nav} Navigate</a>`;
+    const l = cleanFav(this.fav).links;
+    if (!l.nav_google) return nothing;
+    const google = html`<a class="btn primary nav" href=${l.nav_google} target="_blank" rel="noopener noreferrer">${ICON.nav} Navigate</a>`;
+    const waze = l.nav_waze ? html`<a class="btn waze" href=${l.nav_waze} target="_blank" rel="noopener noreferrer">${ICON.nav} Waze</a>` : nothing;
+    if (this.navApp === "waze" && l.nav_waze) return html`<a class="btn primary nav" href=${l.nav_waze} target="_blank" rel="noopener noreferrer">${ICON.nav} Navigate</a>`;
     if (this.navApp === "both") return html`${google}${waze}`;
     return google;
   }
 
   render() {
-    const f = this.fav;
+    const f = cleanFav(this.fav);
+    const photo = safeImage(this.photo) || f.photo;
     const status = f.hours?.status ?? "unknown";
     const route = f.route;
     const c = route ? `var(--dop-${route.traffic_level === "yellow" ? "amber" : route.traffic_level})` : "var(--dop-muted)";
@@ -234,16 +237,16 @@ export class DopFavTile extends LitElement {
     const l = f.links;
     const reserveIcon = l.reserve_kind === "call" ? ICON.phone : l.reserve_kind === "maps" ? ICON.map : ICON.calendar;
     return html`<article class=${closedish ? "closedish" : ""} style="--c:${c}">
-      ${this.photo ? html`<div class="photo" style="background-image:url('${this.photo}')"></div>` : nothing}
+      ${photo ? html`<div class="photo" style="background-image:url('${photo}')"></div>` : nothing}
       <button class="head" @click=${this._toggle} aria-expanded=${this.expanded ? "true" : "false"}>
         <dop-open-ring .hours=${f.hours} .icon=${f.cuisine}></dop-open-ring>
         <div>
           <h3>${f.name}</h3>
-          <div class="sub">${[f.cuisine === "restaurant" ? "" : f.cuisine[0].toUpperCase() + f.cuisine.slice(1), fmtDistance(f.distance_km)].filter(Boolean).join(", ")}</div>
+          <div class="sub">${[f.cuisine === "restaurant" ? "" : f.cuisine.charAt(0).toUpperCase() + f.cuisine.slice(1).replace(/_/g, " "), fmtDistance(f.distance_km)].filter(Boolean).join(", ")}</div>
           <div class="status s-${status}">${statusLine(f, this.timeZone)}</div>
         </div>
         <div class="right">
-          ${f.rating ? html`<span class="rating">${ICON.star}${f.rating.toFixed(1)}</span>` : nothing}
+          ${f.rating !== null ? html`<span class="rating">${ICON.star}${f.rating.toFixed(1)}</span>` : nothing}
           ${route
             ? html`<span class="drive"><span class="dot"></span>${Math.max(1, Math.round(route.duration_s / 60))} min
                 ${route.delay_s >= 60 ? html`<span class="delay">+${Math.round(route.delay_s / 60)}</span>` : nothing}</span>`
@@ -267,9 +270,9 @@ export class DopFavTile extends LitElement {
             ${f.address ? html`<div class="sub">${f.address}</div>` : nothing}
             <div class="actions">
               ${this._nav()}
-              <a class="btn reserve" href=${l.reserve} target="_blank" rel="noopener">${reserveIcon} ${RESERVE_LABEL[l.reserve_kind]}</a>
+              ${l.reserve ? html`<a class="btn reserve" href=${l.reserve} target="_blank" rel="noopener noreferrer">${reserveIcon} ${RESERVE_LABEL[l.reserve_kind]}</a>` : nothing}
               ${l.call && l.reserve_kind !== "call" ? html`<a class="btn" href=${l.call}>${ICON.phone} Call</a>` : nothing}
-              ${l.reserve_kind !== "maps" ? html`<a class="btn" href=${l.maps} target="_blank" rel="noopener">${ICON.map} Maps</a>` : nothing}
+              ${l.reserve_kind !== "maps" && l.maps ? html`<a class="btn" href=${l.maps} target="_blank" rel="noopener noreferrer">${ICON.map} Maps</a>` : nothing}
               <button class="btn unfav" @click=${this._remove} aria-label="Remove from favourites" title="Remove from favourites">${ICON.heart(true)}</button>
             </div>
           </div>`

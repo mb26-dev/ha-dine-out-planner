@@ -200,6 +200,9 @@ class DineOutCoordinator(DataUpdateCoordinator[DineOutData]):
             routes = await self.runtime.client.route_matrix((origin.lat, origin.lng), ids, self.options[CONF_TRAVEL_MODE], priority)
         except (GoogleApiError, BudgetExceeded) as err:
             _LOGGER.warning("Route refresh failed: %s", err)
+            # remember the attempt so a failing API is not hit every minute
+            self._routes_at = now
+            self._routes_origin = origin
             return False
         self._routes_at = now
         self._routes_origin = origin

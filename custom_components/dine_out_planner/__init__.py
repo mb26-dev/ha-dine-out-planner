@@ -37,6 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DineOutConfigEntry) -> b
     store = FavouriteStore(hass)
     await store.load()
     client = GoogleClient(async_get_clientsession(hass), entry.data[CONF_API_KEY], budget, hass.config.language or "en")
+    client.home = (hass.config.latitude, hass.config.longitude)
     rt = DineOutRuntime(budget, store, client)
     entry.runtime_data = rt
     rt.coordinator = DineOutCoordinator(hass, entry, rt, opts)

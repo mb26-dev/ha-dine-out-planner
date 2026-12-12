@@ -109,3 +109,25 @@ async def test_service_search_returns_response(hass, setup):
     m.post(SEARCH, payload=load_fixture("text_search.json"))
     resp = await hass.services.async_call(DOMAIN, "search", {"query": "italian"}, blocking=True, return_response=True)
     assert resp["results"][0]["place_id"] == "ChIJ_roma"
+
+
+async def test_ws_update_rejects_unknown_cuisine(hass, setup, hass_ws_client):
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "dine_out_planner/favourite/update", "place_id": "ChIJ_roma", "cuisine": ""})
+    msg = await ws.receive_json()
+    assert not msg["success"]
+
+
+async def test_service_check_calendar_wraps_google_errors(hass, setup):
+    from homeassistant.exceptions import HomeAssistantError
+
+    from custom_components.dine_out_planner.google_client import GoogleAuthError
+
+    entry, _ = setup
+
+    async def boom():
+        raise GoogleAuthError("HTTP 403")
+
+    entry.runtime_data.planner.scan = boom
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(DOMAIN, "check_calendar", {}, blocking=True)

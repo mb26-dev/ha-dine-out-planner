@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 import { fmtDistance } from "../format";
+import { cleanResult } from "../sanitize";
 import { ICON, cuisineIcon } from "../icons";
 import { theme } from "../styles/theme";
 import type { Cuisine, SearchResult } from "../types";
@@ -222,7 +223,7 @@ export class DopSearchBar extends LitElement {
           : this.results
             ? html`<div class="results">
                 ${this.results.length
-                  ? this.results.map(
+                  ? this.results.map(cleanResult).map(
                       (r) => html`<div class="res">
                         <span class="ic">${cuisineIcon(r.cuisine)}</span>
                         <div>
@@ -232,7 +233,7 @@ export class DopSearchBar extends LitElement {
                             ${fmtDistance(r.distance_km)}${r.address ? `, ${r.address}` : ""}
                           </div>
                         </div>
-                        <span class="meta">${r.rating ? `★ ${r.rating.toFixed(1)}` : ""}</span>
+                        <span class="meta">${r.rating !== null ? `★ ${r.rating.toFixed(1)}` : ""}</span>
                         <button class="heart" @click=${() => this._add(r)} ?disabled=${r.is_favourite} aria-label=${r.is_favourite ? "Already a favourite" : `Add ${r.name} to favourites`}>
                           ${ICON.heart(r.is_favourite)}
                         </button>

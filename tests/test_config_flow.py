@@ -71,3 +71,25 @@ async def test_import_links_step_adds_favourites(hass):
     favs = entry.runtime_data.store.favourites
     assert [f.place_id for f in favs] == ["ChIJ_roma"]
     assert favs[0].cuisine == "italian"
+
+
+async def test_edit_favourite_rejects_javascript_link(hass, hass_storage):
+    hass_storage[f"{DOMAIN}.favourites"] = {
+        "version": 1, "minor_version": 1, "key": f"{DOMAIN}.favourites",
+        "data": {"favourites": [{"place_id": "p1", "name": "Roma", "cuisine": "italian", "own_link": None, "note": None, "order": 0}]},
+    }
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={CONF_API_KEY: "x"}, options={})
+    entry.add_to_hass(hass)
+    with aioresponses() as m:
+        m.get(re.compile(r"^https://places\.googleapis\.com/v1/places/.*"), payload=load_fixture("places_details.json"), repeat=True)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "favourites"})
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"favourite": "p1"})
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"name": "Roma", "cuisine": "italian", "own_link": "javascript:alert(1)", "delete": False}
+        )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"own_link": "invalid_link"}
+    assert entry.runtime_data.store.get("p1").own_link is None

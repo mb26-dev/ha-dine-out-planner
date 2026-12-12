@@ -73,12 +73,18 @@ async def match_event(event: Event, favourites, client, uid_cache: dict[str, str
     def make(pid: str, source) -> Match:
         return Match(event.uid, event.summary, event.start, end, pid, source)
 
-    for text in (event.location, event.description):
-        link = MAPS_LINK.search(text or "")
-        if link:
-            pid = await client.resolve_maps_link(link.group(0))
-            if pid:
-                return make(pid, "link")
+    link_key = f"link|{event.uid}"
+    if uid_cache.get(link_key):
+        return make(uid_cache[link_key], "link")
+    if link_key not in uid_cache:
+        for text in (event.location, event.description):
+            link = MAPS_LINK.search(text or "")
+            if link:
+                pid = await client.resolve_maps_link(link.group(0))
+                uid_cache[link_key] = pid
+                if pid:
+                    return make(pid, "link")
+                break
     pid = _fuzzy_favourite([event.location, event.summary], favourites)
     if pid:
         return make(pid, "favourite")
@@ -86,9 +92,11 @@ async def match_event(event: Event, favourites, client, uid_cache: dict[str, str
     if not location:
         return None
     if event.uid in uid_cache:
-        return make(uid_cache[event.uid], "search")
+        cached = uid_cache[event.uid]
+        return make(cached, "search") if cached else None
     results = await client.text_search(location, origin.lat, origin.lng, SEARCH_RADIUS_M, None, False, Priority.CRITICAL)
     if not results:
+        uid_cache[event.uid] = None
         return None
     uid_cache[event.uid] = results[0]["id"]
     return make(results[0]["id"], "search")

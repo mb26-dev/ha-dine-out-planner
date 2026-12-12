@@ -1,9 +1,11 @@
 import { LitElement, css, html, nothing } from "lit";
+import { safeImage } from "./format";
 import { addFavourite, photo as fetchPhoto, refreshRoutes, removeFavourite, search, subscribeState } from "./api";
 import "./components/event-banner";
 import "./components/fav-tile";
 import "./components/search-bar";
 import "./editor";
+import { cleanState } from "./sanitize";
 import { theme } from "./styles/theme";
 import type { CardConfig, FavouriteState, HomeAssistantLike, PlannerState, SearchResult } from "./types";
 
@@ -98,7 +100,7 @@ export class DineOutPlannerCard extends LitElement {
     if (this._unsub || !this.hass || !this.isConnected) return;
     const first = !this._state;
     this._unsub = subscribeState(this.hass, (s) => {
-      this._state = s;
+      this._state = cleanState(s);
       this._loadPhotos();
     });
     this._unsub
@@ -121,7 +123,7 @@ export class DineOutPlannerCard extends LitElement {
     for (const f of wanted) {
       this._requested.add(f.place_id);
       fetchPhoto(this.hass, f.place_id)
-        .then((r) => (this._photos = { ...this._photos, [f.place_id]: r.url }))
+        .then((r) => (this._photos = { ...this._photos, [f.place_id]: safeImage(r.url) || null }))
         .catch(() => undefined);
     }
   }

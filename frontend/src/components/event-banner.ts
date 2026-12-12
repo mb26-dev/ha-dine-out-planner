@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
-import { fmtCountdown, fmtTime } from "../format";
+import { fmtCountdown, fmtTime, safeImage } from "../format";
+import { cleanEvent, cleanFav } from "../sanitize";
 import { ICON } from "../icons";
 import { theme } from "../styles/theme";
 import type { FavouriteState, NextEvent } from "../types";
@@ -169,8 +170,9 @@ export class DopEventBanner extends LitElement {
   }
 
   render() {
-    const e = this.event;
+    const e = cleanEvent(this.event);
     if (!e) return nothing;
+    const photo = safeImage(this.photo);
     const start = new Date(e.start).getTime();
     if (start - this._now > DAY_MS || new Date(e.end).getTime() < this._now) return nothing;
     const tz = this.timeZone;
@@ -198,9 +200,9 @@ export class DopEventBanner extends LitElement {
       default:
         pill = { c: "var(--dop-green)", text: "✅ Open at that time" };
     }
-    const reserve = this.fav?.links;
+    const reserve = this.fav ? cleanFav(this.fav).links : null;
     return html`<section class="banner" aria-label="Next dine out">
-      ${this.photo ? html`<div class="bg" style="background-image:url('${this.photo}')"></div>` : nothing}
+      ${photo ? html`<div class="bg" style="background-image:url('${photo}')"></div>` : nothing}
       <div class="count">
         <svg viewBox="0 0 104 104" width="104" height="104"><circle class="bg-c" cx="52" cy="52" r=${r}></circle><circle class="fg-c" cx="52" cy="52" r=${r} stroke-dasharray=${circ} stroke-dashoffset=${circ * (1 - frac)}></circle></svg>
         <div>
@@ -214,9 +216,9 @@ export class DopEventBanner extends LitElement {
         <div class="pill" style="--c:${pill.c}">${pill.text}</div>
         ${e.route ? html`<dop-traffic-bar .route=${e.route}></dop-traffic-bar>` : nothing}
         <div class="actions">
-          <a class="btn primary" href=${e.nav} target="_blank" rel="noopener">${ICON.nav} Navigate</a>
-          ${reserve
-            ? html`<a class="btn" href=${reserve.reserve} target="_blank" rel="noopener">${reserve.reserve_kind === "call" ? ICON.phone : ICON.calendar}
+          ${e.nav ? html`<a class="btn primary" href=${e.nav} target="_blank" rel="noopener noreferrer">${ICON.nav} Navigate</a>` : nothing}
+          ${reserve && reserve.reserve
+            ? html`<a class="btn" href=${reserve.reserve} target="_blank" rel="noopener noreferrer">${reserve.reserve_kind === "call" ? ICON.phone : ICON.calendar}
                 ${reserve.reserve_kind === "call" ? "Call" : reserve.reserve_kind === "maps" ? "Maps" : "Reserve"}</a>`
             : nothing}
         </div>

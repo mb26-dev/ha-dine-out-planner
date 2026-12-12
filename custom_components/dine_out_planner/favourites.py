@@ -4,6 +4,7 @@ Only the Google place ID and user-provided data are persisted.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, fields
 
 from homeassistant.core import HomeAssistant
@@ -25,6 +26,11 @@ class Favourite:
 
 
 _FIELDS = {f.name for f in fields(Favourite)}
+LINK_RE = re.compile(r"^(https?://|tel:|line://)", re.I)
+
+
+def valid_link(value: str | None) -> bool:
+    return not value or bool(LINK_RE.match(value.strip()))
 
 
 class FavouriteStore:
@@ -72,6 +78,8 @@ class FavouriteStore:
         fav = self.get(place_id)
         if fav is None:
             return None
+        if "own_link" in changes and not valid_link(changes["own_link"]):
+            raise ValueError("invalid_link")
         for k, v in changes.items():
             if k in _FIELDS and k not in ("place_id", "order"):
                 setattr(fav, k, v or None if k in ("own_link", "note") else v)

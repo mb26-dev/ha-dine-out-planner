@@ -114,3 +114,33 @@ async def test_alternatives_same_cuisine_open_sorted_by_distance():
     details_closed = {**details, "p_luigi": det(11, 19)}
     assert alternatives(m, FAVS, details, ORIGIN, 90) == ["p_luigi", "p_far"]
     assert alternatives(m, FAVS, details_closed, ORIGIN, 90) == ["p_far"]
+
+
+class CountingClient(FakeClient):
+    def __init__(self, results=None):
+        super().__init__()
+        self.links = 0
+        self.results = results
+
+    async def resolve_maps_link(self, url):
+        self.links += 1
+        return "p_link"
+
+    async def text_search(self, *a, **kw):
+        self.searches += 1
+        return self.results if self.results is not None else [{"id": "p_searched"}]
+
+
+async def test_link_resolution_cached_per_uid():
+    client, cache = CountingClient(), {}
+    for _ in range(3):
+        m = await match_event(ev(description="https://maps.app.goo.gl/xyz"), FAVS, client, cache, ORIGIN)
+        assert m.place_id == "p_link"
+    assert client.links == 1
+
+
+async def test_search_without_result_cached_as_negative():
+    client, cache = CountingClient(results=[]), {}
+    for _ in range(3):
+        assert await match_event(ev(location="Nowhere Bistro"), FAVS, client, cache, ORIGIN) is None
+    assert client.searches == 1

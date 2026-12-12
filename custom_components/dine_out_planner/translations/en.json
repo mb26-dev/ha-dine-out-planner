@@ -74,7 +74,8 @@
     },
     "error": {
       "invalid_auth": "The API key was rejected.",
-      "cannot_connect": "Could not reach Google. Try again later."
+      "cannot_connect": "Could not reach Google. Try again later.",
+      "invalid_link": "Use a link that starts with https://, http://, tel: or line://."
     },
     "abort": {
       "no_favourites": "No favourites yet. Add some from the card or import links first."

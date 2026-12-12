@@ -43,7 +43,7 @@ def async_register(hass: HomeAssistant) -> None:
         await api.get_runtime(hass).coordinator.refresh_routes(force=True)
 
     async def check_calendar(call: ServiceCall) -> None:
-        await api.get_runtime(hass).planner.scan()
+        await _wrap(api.get_runtime(hass).planner.scan())
 
     hass.services.async_register(
         DOMAIN,

@@ -144,3 +144,29 @@ describe("search-bar", () => {
     expect(got).toEqual([{ query: "sushi", openNow: false, radius: 10 }]);
   });
 });
+
+describe("hostile data", () => {
+  it("never renders javascript: links and drops unsafe photo urls", async () => {
+    const f = fav({
+      links: { ...fav().links, reserve: "javascript:alert(1)", reserve_kind: "own", maps: "javascript:alert(2)", nav_google: "javascript:alert(3)" },
+    });
+    const el = await mount("dop-fav-tile", { fav: f, expanded: true, navApp: "google", photo: "https://x/a');background:url(//evil" });
+    for (const a of qa(el, "a")) expect((a.getAttribute("href") ?? "").toLowerCase()).not.toContain("javascript");
+    expect(q(el, ".photo")).toBeNull();
+  });
+
+  it("survives text where numbers are expected and an empty cuisine", async () => {
+    const f = fav({ rating: "4.5x" as any, distance_km: "far" as any, cuisine: "" });
+    const el = await mount("dop-fav-tile", { fav: f, expanded: false, navApp: "google" });
+    expect(q(el, "h3")!.textContent).toContain("Roma");
+  });
+
+  it("card normalises a broken budget value", async () => {
+    const el = await mount<any>("dine-out-planner-card", {});
+    el.setConfig({ type: "custom:dine-out-planner-card" });
+    el.hass = fakeHass(state({ budget: { max_pct: "lots" as any, usage: {} } }));
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(q(el, "footer")!.textContent).toContain("API budget 0 %");
+  });
+});

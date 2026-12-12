@@ -75,3 +75,15 @@ def test_match_query_synonym():
 def test_from_place_types():
     assert from_place_types(["steak_house", "restaurant"]) == "steak"
     assert from_place_types(["restaurant", "food"]) == "restaurant"
+
+
+async def test_update_rejects_javascript_link(hass):
+    import pytest
+
+    store = FavouriteStore(hass)
+    await store.load()
+    await store.add(Favourite("p1", "Roma", "italian", None, None, 0))
+    with pytest.raises(ValueError):
+        await store.update("p1", own_link="javascript:alert(1)")
+    await store.update("p1", own_link="https://line.me/x")
+    assert store.get("p1").own_link == "https://line.me/x"

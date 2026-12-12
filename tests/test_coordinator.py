@@ -158,3 +158,19 @@ async def test_details_not_persisted_to_store(coord, hass, hass_storage):
         if key.startswith(DOMAIN):
             assert "displayName" not in str(value)
             assert "currentOpeningHours" not in str(value)
+
+
+async def test_failed_route_refresh_not_retried_every_minute(coord, hass):
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await coord.refresh_details()
+        m.post(MATRIX, payload=load_fixture("route_matrix.json")[:1])
+        await coord.refresh_routes()
+        m.post(MATRIX, status=500, repeat=True)
+        coord.note_card_active()
+        hass.states.async_set("person.magnus", "not_home", {"latitude": 8.06, "longitude": 98.82})
+        for _ in range(3):
+            coord.tick()
+            await hass.async_block_till_done()
+        posts = [k for k in m.requests if k[0] == "POST"]
+        assert len(m.requests[posts[0]]) == 2  # first success + one failed retry, not three

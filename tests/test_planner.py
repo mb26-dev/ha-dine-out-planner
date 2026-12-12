@@ -112,3 +112,30 @@ async def test_scan_reads_calendar_and_reports_problem(hass, planner):
     assert nxt.place_id == "p_roma" and nxt.status == "closed" and nxt.alternatives == ["p_luigi"]
     assert len(problems) == 1
     assert len(calls) == 1
+
+
+async def test_scan_survives_google_error_on_one_event(hass, planner):
+    from custom_components.dine_out_planner.google_client import GoogleAuthError
+
+    start = (dt_util.now() + timedelta(days=1)).replace(hour=19, minute=0, second=0, microsecond=0)
+
+    async def get_events(call):
+        return {"calendar.family": {"events": [
+            {"start": start.isoformat(), "end": (start + timedelta(hours=2)).isoformat(), "summary": "Broken", "location": "x"},
+            {"start": (start + timedelta(days=1)).isoformat(), "end": (start + timedelta(days=1, hours=2)).isoformat(), "summary": "Dinner", "location": "Roma"},
+        ]}}
+
+    hass.services.async_register("calendar", "get_events", get_events, supports_response=SupportsResponse.ONLY)
+
+    async def matcher(event):
+        if event.summary == "Broken":
+            raise GoogleAuthError("HTTP 403")
+        return "p_roma"
+
+    planner.options["calendars"] = ["calendar.family"]
+    planner._match = matcher
+    planner._check = lambda place_id, start, end: ("ok", None)
+    planner._alternatives = lambda place_id, start, end: []
+    planner._name = lambda place_id: "Roma Ao Nang"
+    await planner.scan()
+    assert [p.summary for p in planner.planned.values()] == ["Dinner"]

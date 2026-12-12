@@ -137,8 +137,9 @@ class Planner:
 
     async def _match(self, event: Event) -> str | None:
         rt = self.coordinator.runtime
+        before = len(self._uid_cache)
         m = await match_event(event, rt.store.favourites, rt.client, self._uid_cache, self._origin)
-        if m and m.source == "search":
+        if len(self._uid_cache) != before:
             self._uid_store.async_delay_save(lambda: self._uid_cache, 5)
         return m.place_id if m else None
 
@@ -189,7 +190,7 @@ class Planner:
                 if start is None:
                     continue
                 out.append(
-                    Event(f"{cal}|{e.get('summary', '')}|{start.isoformat()}", e.get("summary", ""), start, _parse(e.get("end")), e.get("location") or "", e.get("description") or "")
+                    Event(f"{cal}|{e.get('summary', '')}|{start.isoformat()}|{e.get('location') or ''}", e.get("summary", ""), start, _parse(e.get("end")), e.get("location") or "", e.get("description") or "")
                 )
         return out
 
@@ -199,13 +200,19 @@ class Planner:
         for event in await self._events():
             if event.start <= now:
                 continue
-            place_id = await self._match(event)
+            try:
+                place_id = await self._match(event)
+            except (GoogleApiError, BudgetExceeded) as err:
+                _LOGGER.warning("Could not match event %s: %s", event.summary, err)
+                if event.uid in self.planned:
+                    seen.add(event.uid)
+                continue
             if not place_id:
                 continue
             seen.add(event.uid)
             end = event.end if isinstance(event.end, datetime) and event.end > event.start else event.start + timedelta(minutes=int(self.options[CONF_EVENT_DURATION]))
             if place_id not in self.coordinator_details():
-                await self._details_for(place_id)
+                await self._details_for(place_id)  # handles its own API errors
             status, closes = self._check(place_id, event.start, end)
             alts = self._alternatives(place_id, event.start, end) if status in PROBLEM_STATES else []
             p = self.planned.get(event.uid)

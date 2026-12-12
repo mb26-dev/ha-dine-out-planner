@@ -11,6 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 
 from . import api
 from .budget import BudgetExceeded
+from .cuisine import CUISINES
 from .google_client import GoogleApiError
 
 
@@ -121,7 +122,7 @@ async def ws_fav_remove(hass, connection, msg) -> None:
         vol.Required("type"): "dine_out_planner/favourite/update",
         vol.Required("place_id"): str,
         vol.Optional("name"): vol.All(str, vol.Length(min=1, max=80)),
-        vol.Optional("cuisine"): str,
+        vol.Optional("cuisine"): vol.In(list(CUISINES)),
         vol.Optional("own_link"): vol.Any(None, vol.All(str, vol.Match(r"^(https?://|tel:|line://)"))),
         vol.Optional("note"): vol.Any(None, vol.All(str, vol.Length(max=300))),
     }

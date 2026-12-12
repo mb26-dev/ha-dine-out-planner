@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
 )
 from .cuisine import CUISINES
+from .favourites import valid_link
 from .google_client import GoogleApiError, GoogleAuthError, validate_key
 from .options import DEFAULT_OPTIONS, get_options
 
@@ -147,9 +148,12 @@ class DineOutOptionsFlow(OptionsFlow):
         fav = store.get(self._edit or "")
         if fav is None:
             return self.async_abort(reason="no_favourites")
+        errors: dict[str, str] = {}
         if user_input is not None and "name" in user_input:
             if user_input.get("delete"):
                 await store.remove(fav.place_id)
+            elif not valid_link(user_input.get("own_link")):
+                errors["own_link"] = "invalid_link"
             else:
                 await store.update(
                     fav.place_id,
@@ -158,8 +162,9 @@ class DineOutOptionsFlow(OptionsFlow):
                     own_link=user_input.get("own_link"),
                     note=user_input.get("note"),
                 )
-            await store.async_save()
-            return self.async_create_entry(data=dict(self.config_entry.options))
+            if not errors:
+                await store.async_save()
+                return self.async_create_entry(data=dict(self.config_entry.options))
         schema = vol.Schema(
             {
                 vol.Required("name", default=fav.name): str,
@@ -171,7 +176,7 @@ class DineOutOptionsFlow(OptionsFlow):
                 vol.Optional("delete", default=False): bool,
             }
         )
-        return self.async_show_form(step_id="edit_favourite", data_schema=schema, description_placeholders={"name": fav.name})
+        return self.async_show_form(step_id="edit_favourite", data_schema=schema, errors=errors, description_placeholders={"name": fav.name})
 
     async def async_step_import_links(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
