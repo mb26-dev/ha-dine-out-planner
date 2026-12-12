@@ -6,6 +6,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .budget import BudgetGuard
 from .const import CONF_API_KEY, CONF_BUDGET
+from .coordinator import DineOutCoordinator
 from .favourites import FavouriteStore
 from .google_client import GoogleClient
 from .options import get_options
@@ -20,7 +21,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: DineOutConfigEntry) -> b
     store = FavouriteStore(hass)
     await store.load()
     client = GoogleClient(async_get_clientsession(hass), entry.data[CONF_API_KEY], budget, hass.config.language or "en")
-    entry.runtime_data = DineOutRuntime(budget, store, client)
+    rt = DineOutRuntime(budget, store, client)
+    entry.runtime_data = rt
+    rt.coordinator = DineOutCoordinator(hass, entry, rt, opts)
+    await rt.coordinator.async_start()
+    entry.async_on_unload(rt.coordinator.async_shutdown_listeners)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
