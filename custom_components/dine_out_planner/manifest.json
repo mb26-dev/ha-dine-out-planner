@@ -1,0 +1,13 @@
+{
+  "domain": "dine_out_planner",
+  "name": "Dine Out Planner",
+  "codeowners": ["@mb26-dev"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "lovelace"],
+  "documentation": "https://github.com/mb26-dev/ha-dine-out-planner",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/mb26-dev/ha-dine-out-planner/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
