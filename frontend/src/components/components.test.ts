@@ -280,3 +280,52 @@ describe("frame option", () => {
     expect(el.getAttribute("frame")).toBe("gold");
   });
 });
+
+describe("even tile layout", () => {
+  it("puts rating and travel time under the status, not in a side column", async () => {
+    const el = await mount("dop-fav-tile", { fav: fav(), expanded: false, navApp: "google" });
+    expect(q(el, ".right")).toBeNull();
+    const meta = q(el, ".text .meta")!;
+    expect(meta.querySelector(".rating")).not.toBeNull();
+    expect(meta.querySelector(".drive")).not.toBeNull();
+  });
+
+  it("wraps the status icon in a light chip so dark icons stay readable", async () => {
+    const shut = await mount("dop-fav-tile", { fav: fav({ hours: { ...fav().hours!, status: "closed", is_open: false } }), expanded: false, navApp: "google" });
+    expect(q(shut, ".status .ico img[src$='closed-later.svg']")).not.toBeNull();
+  });
+
+  it("the open tile takes the whole row", async () => {
+    const el = await mount<any>("dine-out-planner-card", {});
+    el.setConfig({ type: "custom:dine-out-planner-card" });
+    el.hass = fakeHass(state());
+    await el.updateComplete;
+    await el.updateComplete;
+    const tile = q(el, "dop-fav-tile") as HTMLElement;
+    expect(tile.classList.contains("wide")).toBe(false);
+    el._expanded = state().favourites[0].place_id;
+    await el.updateComplete;
+    expect((q(el, "dop-fav-tile") as HTMLElement).classList.contains("wide")).toBe(true);
+  });
+});
+
+describe("no empty banner slot", () => {
+  it("leaves the banner out when there is no upcoming dinner", async () => {
+    const el = await mount<any>("dine-out-planner-card", {});
+    el.setConfig({ type: "custom:dine-out-planner-card" });
+    el.hass = fakeHass({ ...state(), next_event: null });
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(q(el, "dop-event-banner")).toBeNull();
+  });
+});
+
+describe("far-away dinner", () => {
+  it("hides the banner host when the dinner is more than a day away", async () => {
+    const start = new Date(Date.now() + 3 * 24 * 3600e3).toISOString();
+    const el = await mount("dop-event-banner", { event: event({ start, end: start, leave_by: null }) });
+    expect(el.hasAttribute("hidden")).toBe(true);
+    const near = await mount("dop-event-banner", { event: event() });
+    expect(near.hasAttribute("hidden")).toBe(false);
+  });
+});

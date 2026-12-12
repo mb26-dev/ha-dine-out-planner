@@ -13,7 +13,7 @@ from homeassistant.helpers.event import async_track_time_change, async_track_tim
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
-from .budget import BudgetExceeded, Priority
+from .budget import BudgetExceeded, Priority, SkuClass
 from .const import (
     CARD_ACTIVE_WINDOW_MIN,
     CONF_PERSONS,
@@ -24,6 +24,8 @@ from .const import (
     DEFAULT_MOVE_THRESHOLD_KM,
     DEFAULT_SOON_MIN,
     DOMAIN,
+    ROUTE_MOVE_MIN,
+    ROUTE_OPENS_WITHIN_MIN,
     ROUTE_THROTTLE_MIN,
 )
 from .favourites import Favourite
@@ -163,6 +165,7 @@ class DineOutCoordinator(DataUpdateCoordinator[DineOutData]):
             and origin is not None
             and self._routes_origin is not None
             and moved_km(origin, self._routes_origin) > DEFAULT_MOVE_THRESHOLD_KM
+            and (self._routes_at is None or dt_util.utcnow() - self._routes_at >= timedelta(minutes=ROUTE_MOVE_MIN))
         ):
             self.hass.async_create_task(self.refresh_routes(force=True))
 
@@ -192,13 +195,25 @@ class DineOutCoordinator(DataUpdateCoordinator[DineOutData]):
             return None
         return distance_km(origin.lat, origin.lng, loc["latitude"], loc["longitude"])
 
+    def _worth_traffic(self, place_id: str) -> bool:
+        """Live traffic only matters for places that are open or open within the next hour."""
+        snap = self.data.hours.get(place_id)
+        if snap is None or snap.is_open is None:
+            return True
+        if snap.is_open:
+            return True
+        return snap.opens_at is not None and snap.opens_at - dt_util.now() <= timedelta(minutes=ROUTE_OPENS_WITHIN_MIN)
+
     async def refresh_routes(self, force: bool = False, priority: Priority = Priority.NORMAL) -> bool:
         now = dt_util.utcnow()
         if not force and self._routes_at and now - self._routes_at < timedelta(minutes=ROUTE_THROTTLE_MIN):
             return False
         origin = self._origin()
-        ids = self.nearby_ids(origin)
+        ids = [pid for pid in self.nearby_ids(origin) if self._worth_traffic(pid)]
         if not ids:
+            return False
+        if priority == Priority.NORMAL and not self.runtime.budget.paced_allow(SkuClass.MATRIX, len(ids)):
+            # Today's share of the monthly limit is used; keep the last travel times.
             return False
         try:
             routes = await self.runtime.client.route_matrix((origin.lat, origin.lng), ids, self.options[CONF_TRAVEL_MODE], priority)

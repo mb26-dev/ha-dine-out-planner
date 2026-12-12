@@ -63,6 +63,10 @@ export class DopFavTile extends LitElement {
         display: block;
       }
       article {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        box-sizing: border-box;
         position: relative;
         overflow: hidden;
         border-radius: var(--dop-radius-lg);
@@ -87,9 +91,9 @@ export class DopFavTile extends LitElement {
       }
       .head {
         display: grid;
-        grid-template-columns: auto 1fr auto;
+        grid-template-columns: auto minmax(0, 1fr);
         gap: 14px;
-        align-items: center;
+        align-items: start;
         padding: 14px 16px 10px;
         cursor: pointer;
         background: none;
@@ -104,6 +108,10 @@ export class DopFavTile extends LitElement {
         font-size: 1.18rem;
         line-height: 1.2;
         letter-spacing: 0.005em;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
       .sub {
         margin-top: 3px;
@@ -111,11 +119,31 @@ export class DopFavTile extends LitElement {
         color: var(--dop-muted);
       }
       .status {
-        margin-top: 4px;
+        margin-top: 5px;
         font-size: 0.86rem;
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 6px;
+        min-width: 0;
+      }
+      .st-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* Light chip behind the status illustration: the dark "closed" sign disappears on a dark card otherwise. */
+      .ico {
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .ico img {
+        width: 16px;
+        height: 16px;
       }
       .s-open,
       .s-special_hours_today {
@@ -130,10 +158,12 @@ export class DopFavTile extends LitElement {
       .s-permanently_closed {
         color: var(--dop-red);
       }
-      .right {
-        display: grid;
-        justify-items: end;
-        gap: 6px;
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 14px;
+        margin-top: 6px;
         font-size: 0.82rem;
       }
       .rating {
@@ -169,6 +199,7 @@ export class DopFavTile extends LitElement {
       }
       dop-week-band {
         padding: 0 16px 14px;
+        margin-top: auto;
       }
       .more {
         display: grid;
@@ -249,24 +280,25 @@ export class DopFavTile extends LitElement {
     const l = f.links;
     const lang = this.lang;
     const status_text = statusLine(f, this.timeZone, lang);
-    const statusIcon = OPEN_STATES.includes(status) ? brandIcon("open-now", 16, "bi st") : SHUT_STATES.includes(status) ? brandIcon("closed-later", 16, "bi st") : nothing;
+    const statusName = OPEN_STATES.includes(status) ? "open-now" : SHUT_STATES.includes(status) ? "closed-later" : null;
+    const statusIcon = statusName ? html`<span class="ico">${brandIcon(statusName, 16)}</span>` : nothing;
     const tripIcon = this.travelMode === "walk" ? brandIcon("walking-distance", 18) : brandIcon("drive-parking", 18);
     const reserveIcon = l.reserve_kind === "call" ? ICON.phone : l.reserve_kind === "maps" ? brandIcon("restaurant-pin", 18) : brandIcon("reservation-booked", 18);
     return html`<article class=${closedish ? "closedish" : ""} style="--c:${c}">
       ${photo ? html`<div class="photo" style="background-image:url('${photo}')"></div>` : nothing}
       <button class="head" @click=${this._toggle} aria-expanded=${this.expanded ? "true" : "false"}>
         <dop-open-ring .hours=${f.hours} .icon=${f.cuisine} .label=${status_text}></dop-open-ring>
-        <div>
+        <div class="text">
           <h3>${f.name}</h3>
           <div class="sub">${[f.cuisine === "restaurant" ? "" : cuisineLabel(f.cuisine, lang, f.cuisine.charAt(0).toUpperCase() + f.cuisine.slice(1).replace(/_/g, " ")), fmtDistance(f.distance_km)].filter(Boolean).join(", ")}</div>
-          <div class="status s-${status}">${statusIcon}${status_text}</div>
-        </div>
-        <div class="right">
-          ${f.rating !== null ? html`<span class="rating">${ICON.star}${f.rating.toFixed(1)}</span>` : nothing}
-          ${route
-            ? html`<span class="drive">${tripIcon}<span class="dot"></span>${fmtMinutes(route.duration_s, lang)}
-                ${route.delay_s >= 60 ? html`<span class="delay">+${Math.round(route.delay_s / 60)}</span>` : nothing}</span>`
-            : nothing}
+          <div class="status s-${status}">${statusIcon}<span class="st-text">${status_text}</span></div>
+          <div class="meta">
+            ${f.rating !== null ? html`<span class="rating">${ICON.star}${f.rating.toFixed(1)}</span>` : nothing}
+            ${route
+              ? html`<span class="drive">${tripIcon}<span class="dot"></span>${fmtMinutes(route.duration_s, lang)}
+                  ${route.delay_s >= 60 ? html`<span class="delay">+${Math.round(route.delay_s / 60)}</span>` : nothing}</span>`
+              : nothing}
+          </div>
         </div>
       </button>
       <dop-week-band .days=${f.week} .lang=${lang}></dop-week-band>

@@ -11,7 +11,7 @@ import { resolveLang, t, type Lang } from "./i18n";
 import { theme } from "./styles/theme";
 import type { CardConfig, FavouriteState, HomeAssistantLike, PlannerState, SearchResult } from "./types";
 
-export const CARD_VERSION = "0.2.1";
+export const CARD_VERSION = "0.3.0";
 const MAX_PHOTOS = 12;
 
 function prefersReducedMotion(): boolean {
@@ -279,7 +279,11 @@ export class DineOutPlannerCard extends LitElement {
         display: grid;
         gap: 12px;
         grid-template-columns: minmax(0, 1fr);
-        align-items: start;
+        align-items: stretch;
+      }
+      /* Tiles in a row share one height; the open tile gets the whole row so it never stretches its neighbour. */
+      .grid > .wide {
+        grid-column: 1 / -1;
       }
       @container (min-width: 620px) {
         .grid {
@@ -372,7 +376,7 @@ export class DineOutPlannerCard extends LitElement {
       ${list.map(
         (f, i) => html`<dop-fav-tile
           data-pid=${f.place_id}
-          class=${this._reduced ? "" : "anim"}
+          class=${[this._reduced ? "" : "anim", this._expanded === f.place_id ? "wide" : ""].filter(Boolean).join(" ")}
           style="--i:${i}"
           .fav=${f}
           .expanded=${this._expanded === f.place_id}
@@ -409,7 +413,9 @@ export class DineOutPlannerCard extends LitElement {
         <span class="origin">${this._originText()}</span>
       </header>
       <div class="stack">
-        <dop-event-banner .event=${s.next_event} .fav=${nextFav} .photo=${nextFav ? this._photos[nextFav.place_id] ?? null : null} .timeZone=${this.hass?.config?.time_zone} .lang=${lang} .travelMode=${s.travel_mode ?? "drive"}></dop-event-banner>
+        ${s.next_event
+          ? html`<dop-event-banner .event=${s.next_event} .fav=${nextFav} .photo=${nextFav ? this._photos[nextFav.place_id] ?? null : null} .timeZone=${this.hass?.config?.time_zone} .lang=${lang} .travelMode=${s.travel_mode ?? "drive"}></dop-event-banner>`
+          : nothing}
         ${!compact && this._config.show_search
           ? html`<dop-search-bar .cuisines=${s.cuisines} .results=${this._results} .busy=${this._busy} .error=${this._error} .lang=${lang}></dop-search-bar>`
           : nothing}

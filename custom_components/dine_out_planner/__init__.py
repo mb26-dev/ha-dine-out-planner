@@ -1,6 +1,7 @@
 """Dine Out Planner integration."""
 from __future__ import annotations
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -8,7 +9,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from . import services, websocket
 
 from .budget import BudgetGuard
-from .const import CONF_API_KEY, CONF_BUDGET, DOMAIN
+from .const import CONF_API_KEY, CONF_BUDGET, DEFAULT_BUDGET_ENTERPRISE, DEFAULT_BUDGET_ROUTING, DOMAIN
 from .coordinator import DineOutCoordinator
 from .favourites import FavouriteStore
 from .frontend_reg import async_register_frontend
@@ -26,6 +27,20 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     websocket.async_register(hass)
     await async_register_frontend(hass)
     services.async_register(hass)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """1.1 -> 1.2: routing limits that still sit at the old flat default move to the Routes Pro free cap."""
+    if entry.version == 1 and entry.minor_version < 2:
+        options = dict(entry.options)
+        budget = dict(options.get(CONF_BUDGET) or {})
+        for sku in ("routes", "matrix"):
+            if int(budget.get(sku, DEFAULT_BUDGET_ENTERPRISE)) == DEFAULT_BUDGET_ENTERPRISE:
+                budget[sku] = DEFAULT_BUDGET_ROUTING
+        if budget:
+            options[CONF_BUDGET] = budget
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
     return True
 
 

@@ -1,6 +1,7 @@
 """Monthly API budget guard for Google Maps Platform calls."""
 from __future__ import annotations
 
+import calendar
 from enum import StrEnum
 
 from homeassistant.core import HomeAssistant
@@ -70,6 +71,17 @@ class BudgetGuard:
         if priority == Priority.CRITICAL:
             limit = int(limit * BUDGET_HARD_FACTOR)
         return self._counts.get(sku, 0) + units <= limit
+
+    def paced_allow(self, sku: SkuClass, units: int = 1) -> bool:
+        """Spread a monthly limit evenly: by the end of day N, at most N/days of it may be used."""
+        self._roll()
+        limit = self._limits.get(sku)
+        if limit is None:
+            return True
+        now = dt_util.now()
+        days = calendar.monthrange(now.year, now.month)[1]
+        share = limit * now.day / days
+        return self._counts.get(sku, 0) + units <= share
 
     async def record(self, sku: SkuClass, units: int = 1) -> None:
         self._roll()

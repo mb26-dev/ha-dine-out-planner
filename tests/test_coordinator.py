@@ -91,6 +91,7 @@ async def test_move_over_1km_triggers_routes_only_if_card_active(coord, hass):
         await coord.refresh_details()
         m.post(MATRIX, payload=load_fixture("route_matrix.json")[:1], repeat=True)
         await coord.refresh_routes()
+        coord._routes_at = dt_util.utcnow() - timedelta(minutes=6)
         hass.states.async_set("person.magnus", "not_home", {"latitude": 8.06, "longitude": 98.82})
         coord.tick()
         await hass.async_block_till_done()
@@ -167,6 +168,7 @@ async def test_failed_route_refresh_not_retried_every_minute(coord, hass):
         m.post(MATRIX, payload=load_fixture("route_matrix.json")[:1])
         await coord.refresh_routes()
         m.post(MATRIX, status=500, repeat=True)
+        coord._routes_at = dt_util.utcnow() - timedelta(minutes=6)
         coord.note_card_active()
         hass.states.async_set("person.magnus", "not_home", {"latitude": 8.06, "longitude": 98.82})
         for _ in range(3):
@@ -180,3 +182,73 @@ async def test_minute_timer_runs_in_event_loop(coord):
     from homeassistant.core import is_callback
 
     assert is_callback(coord._on_minute)
+
+
+def details_closed_for_days():
+    """Closed now and for the next day, so no live traffic is needed."""
+    d = load_fixture("places_details.json")
+    today = dt_util.now().astimezone(dt_util.get_time_zone("Asia/Bangkok")).date()
+    d["currentOpeningHours"] = daily_current(today + timedelta(days=2), 10, 11, days=1)
+    d.pop("regularOpeningHours", None)
+    return d
+
+
+async def test_routes_only_for_places_open_now_or_soon(coord):
+    import json
+
+    await coord.runtime.store.add(Favourite("ChIJ_shut", "Shut", "thai", None, None, 1))
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        m.get(DETAILS, payload=details_closed_for_days())
+        await coord.refresh_details()
+        m.post(MATRIX, payload=load_fixture("route_matrix.json")[:1])
+        assert await coord.refresh_routes() is True
+        body = [c.kwargs["json"] for k, calls in m.requests.items() if k[0] == "POST" for c in calls][0]
+    assert len(body["destinations"]) == 1
+    assert "ChIJ_roma" in json.dumps(body)
+
+
+async def test_routes_throttle_is_30_minutes(coord):
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await coord.refresh_details()
+        m.post(MATRIX, payload=load_fixture("route_matrix.json")[:1], repeat=True)
+        assert await coord.refresh_routes() is True
+        coord._routes_at = dt_util.utcnow() - timedelta(minutes=20)
+        assert await coord.refresh_routes() is False
+        coord._routes_at = dt_util.utcnow() - timedelta(minutes=31)
+        assert await coord.refresh_routes() is True
+
+
+async def test_routes_paced_over_the_month(coord):
+    import calendar
+
+    now = dt_util.now()
+    days = calendar.monthrange(now.year, now.month)[1]
+    budget = coord.runtime.budget
+    budget._counts[SkuClass.MATRIX] = int(900 * now.day / days)  # today's share is used up
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await coord.refresh_details()
+        m.post(MATRIX, payload=load_fixture("route_matrix.json")[:1], repeat=True)
+        assert await coord.refresh_routes() is False
+        assert not [k for k in m.requests if k[0] == "POST"]
+
+
+async def test_move_trigger_waits_5_minutes_between_calls(coord, hass):
+    with aioresponses() as m:
+        m.get(DETAILS, payload=details_open_now())
+        await coord.refresh_details()
+        m.post(MATRIX, payload=load_fixture("route_matrix.json")[:1], repeat=True)
+        await coord.refresh_routes()
+        coord.note_card_active()
+        coord._routes_at = dt_util.utcnow() - timedelta(minutes=2)
+        hass.states.async_set("person.magnus", "not_home", {"latitude": 8.06, "longitude": 98.82})
+        coord.tick()
+        await hass.async_block_till_done()
+        posts = [k for k in m.requests if k[0] == "POST"]
+        assert len(m.requests[posts[0]]) == 1  # moved, but the last call was 2 min ago
+        coord._routes_at = dt_util.utcnow() - timedelta(minutes=6)
+        coord.tick()
+        await hass.async_block_till_done()
+        assert len(m.requests[posts[0]]) == 2

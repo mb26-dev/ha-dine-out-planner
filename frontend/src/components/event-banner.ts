@@ -54,6 +54,9 @@ export class DopEventBanner extends LitElement {
   static styles = [
     theme,
     css`
+      :host([hidden]) {
+        display: none;
+      }
       .banner {
         position: relative;
         overflow: hidden;
@@ -188,6 +191,18 @@ export class DopEventBanner extends LitElement {
 
   private _focus(pid: string) {
     this.dispatchEvent(new CustomEvent("focus-place", { detail: pid, bubbles: true, composed: true }));
+  }
+
+  private _shown(): boolean {
+    const e = cleanEvent(this.event);
+    if (!e) return false;
+    const start = new Date(e.start).getTime();
+    return !(start - this._now > DAY_MS || new Date(e.end).getTime() < this._now);
+  }
+
+  willUpdate() {
+    // An empty banner must not take a slot (and a gap) in the card's layout.
+    this.toggleAttribute("hidden", !this._shown());
   }
 
   render() {

@@ -127,3 +127,32 @@ async def test_settings_step_saves_options(hass):
     assert entry.options["budget_limits"]["search"] == 800
     assert entry.options["budget_limits"]["matrix"] == 2000
     assert entry.options["radius_km"] == 25
+
+
+def test_default_limits_follow_google_free_caps():
+    from custom_components.dine_out_planner.const import CONF_BUDGET
+    from custom_components.dine_out_planner.options import get_options
+
+    b = get_options({})[CONF_BUDGET]
+    assert b["matrix"] == 4500 and b["routes"] == 4500  # Pro SKUs: 5,000 free per month
+    assert b["details"] == 900 and b["search"] == 900  # Enterprise SKUs: 1,000 free per month
+
+
+async def test_migration_raises_old_routing_default_only(hass):
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.dine_out_planner import async_migrate_entry
+    from custom_components.dine_out_planner.const import CONF_API_KEY, CONF_BUDGET
+
+    old = {"matrix": 900, "routes": 900, "details": 900, "search": 900, "photo": 900, "details_atmosphere": 900}
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_API_KEY: "k"}, options={CONF_BUDGET: old}, version=1, minor_version=1)
+    entry.add_to_hass(hass)
+    assert await async_migrate_entry(hass, entry)
+    assert entry.minor_version == 2
+    assert entry.options[CONF_BUDGET]["matrix"] == 4500
+    assert entry.options[CONF_BUDGET]["details"] == 900
+
+    custom = MockConfigEntry(domain=DOMAIN, data={CONF_API_KEY: "k"}, options={CONF_BUDGET: {**old, "matrix": 2000, "routes": 2000}}, version=1, minor_version=1)
+    custom.add_to_hass(hass)
+    assert await async_migrate_entry(hass, custom)
+    assert custom.options[CONF_BUDGET]["matrix"] == 2000
