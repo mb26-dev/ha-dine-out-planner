@@ -11,6 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: home-assistant/actions/hassfest@master
+      - name: Strict brand check
+        run: |
+          docker run --rm -v "$PWD/custom_components/dine_out_planner:/github/workspace/dine_out_planner" \
+            ghcr.io/home-assistant/hassfest:latest --integration-path /github/workspace/dine_out_planner 2>&1 | tee hassfest.log || true
+          if grep -q "\[BRAND_IMAGES\]" hassfest.log; then echo "Brand image warnings found"; exit 1; fi
 
   hacs:
     runs-on: ubuntu-latest

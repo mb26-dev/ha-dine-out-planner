@@ -557,14 +557,15 @@ const e=globalThis,t=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
           animation: none;
         }
       }
-    `],customElements.get("dop-fav-tile")||customElements.define("dop-fav-tile",Ae);const Me=["italian","thai","japanese","seafood","steak","mexican","indian","cafe","bar"];class Ee extends le{constructor(){super(...arguments),this.cuisines=[],this.results=null,this.busy=!1,this.error=null,this._query="",this._openNow=!1,this._radius=5,this._cycleRadius=()=>{const e=[2,5,10,30];this._radius=e[(e.indexOf(this._radius)+1)%e.length]},this._onInput=e=>{this._query=e.target.value}}_emit(e=this._query){const t=e.trim();t&&this.dispatchEvent(new CustomEvent("search",{detail:{query:t,openNow:this._openNow,radius:this._radius},bubbles:!0,composed:!0}))}_submit(e){e.preventDefault(),this._emit()}_chip(e){this._query=e.label,this._emit(e.label)}_clear(){this._query="",this.dispatchEvent(new CustomEvent("clear-search",{bubbles:!0,composed:!0}))}_add(e){this.dispatchEvent(new CustomEvent("add-favourite",{detail:e,bubbles:!0,composed:!0}))}render(){const e=Me.map(e=>this.cuisines.find(t=>t.tag===e)).filter(Boolean);return B`<form @submit=${this._submit} role="search">
+    `],customElements.get("dop-fav-tile")||customElements.define("dop-fav-tile",Ae);const Me=["italian","thai","japanese","seafood","steak","mexican","indian","cafe","bar"];class Ee extends le{constructor(){super(...arguments),this.cuisines=[],this.results=null,this.busy=!1,this.error=null,this._query="",this._openNow=!1,this._radius=5,this._cycleRadius=()=>{const e=[2,5,10,30];this._radius=e[(e.indexOf(this._radius)+1)%e.length]},this._onInput=e=>{this._query=e.target.value},this._key=e=>{"Enter"===e.key&&(e.preventDefault(),this._emit())}}_emit(e=this._query){const t=e.trim();t&&this.dispatchEvent(new CustomEvent("search",{detail:{query:t,openNow:this._openNow,radius:this._radius},bubbles:!0,composed:!0}))}_chip(e){this._query=e.label,this._emit(e.label)}_clear(){this._query="",this.dispatchEvent(new CustomEvent("clear-search",{bubbles:!0,composed:!0}))}_add(e){this.dispatchEvent(new CustomEvent("add-favourite",{detail:e,bubbles:!0,composed:!0}))}render(){const e=Me.map(e=>this.cuisines.find(t=>t.tag===e)).filter(Boolean);return B`<div class="box" role="search">
         ${fe.search}
-        <input .value=${this._query} @input=${this._onInput} placeholder="Restaurant or cuisine" aria-label="Find a restaurant or a cuisine" enterkeyhint="search" />
-        ${this.results||this._query?B`<button type="button" class="close" @click=${this._clear} aria-label="Clear search">${fe.close}</button>`:F}
-        <button type="button" class="chip radius" aria-label="Search radius ${this._radius} km, tap to change" @click=${this._cycleRadius}>${this._radius} km</button>
-        <button type="button" class="chip" aria-pressed=${this._openNow?"true":"false"} @click=${()=>this._openNow=!this._openNow}>Open now</button>
-      </form>
+        <input .value=${this._query} @input=${this._onInput} @keydown=${this._key} placeholder="Find a restaurant or a cuisine" aria-label="Find a restaurant or a cuisine" enterkeyhint="search" />
+        <button type="button" class="close" ?hidden=${!(this.results||this._query)} @click=${this._clear} aria-label="Clear search">${fe.close}</button>
+      </div>
       <div class="chips">
+          <button type="button" class="chip radius" aria-label=${`Search radius ${this._radius} km, tap to change`} @click=${this._cycleRadius}>${this._radius} km</button>
+          <button type="button" class="chip" aria-pressed=${this._openNow?"true":"false"} @click=${()=>this._openNow=!this._openNow}>Open now</button>
+          <span class="sep" aria-hidden="true"></span>
         ${e.map(e=>B`<button class="chip" aria-pressed=${this._query===e.label?"true":"false"} @click=${()=>this._chip(e)}>
             ${ve(e.icon)}${e.label}
           </button>`)}
@@ -589,17 +590,17 @@ const e=globalThis,t=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
         display: block;
         min-width: 0;
       }
-      form {
+      .box {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 6px 6px 6px 14px;
+        padding: 10px 12px 10px 14px;
         border-radius: 999px;
         border: 1px solid var(--dop-glass-edge);
         background: var(--dop-glass);
         backdrop-filter: blur(12px);
       }
-      form svg {
+      .box svg {
         width: 18px;
         height: 18px;
         color: var(--dop-muted);
@@ -633,6 +634,12 @@ const e=globalThis,t=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
         cursor: pointer;
         white-space: nowrap;
         font-size: 0.82rem;
+      }
+      .sep {
+        flex: none;
+        width: 1px;
+        margin: 4px 2px;
+        background: var(--dop-glass-edge);
       }
       .chip svg {
         width: 16px;
@@ -700,6 +707,9 @@ const e=globalThis,t=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
         font-size: 0.86rem;
         color: var(--dop-muted);
       }
+      .close[hidden] {
+        display: none;
+      }
       .close {
         border: 0;
         background: none;
@@ -762,6 +772,7 @@ const e=globalThis,t=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
         container-type: inline-size;
       }
       ha-card {
+        display: block;
         padding: 16px;
         background: var(--ha-card-background, var(--card-background-color));
         overflow: hidden;

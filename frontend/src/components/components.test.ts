@@ -128,3 +128,19 @@ describe("card", () => {
     expect(q(el, ".origin")!.textContent).toContain("from home");
   });
 });
+
+describe("search-bar", () => {
+  it("emits a search on Enter with the chosen radius", async () => {
+    await import("./search-bar");
+    const el = await mount<any>("dop-search-bar", { cuisines: state().cuisines });
+    const got: any[] = [];
+    el.addEventListener("search", (e: CustomEvent) => got.push(e.detail));
+    (q(el, ".radius") as HTMLButtonElement).click();
+    await el.updateComplete;
+    const input = q(el, "input") as HTMLInputElement;
+    input.value = "sushi";
+    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(got).toEqual([{ query: "sushi", openNow: false, radius: 10 }]);
+  });
+});

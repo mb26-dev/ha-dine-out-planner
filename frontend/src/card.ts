@@ -204,6 +204,7 @@ export class DineOutPlannerCard extends LitElement {
         container-type: inline-size;
       }
       ha-card {
+        display: block;
         padding: 16px;
         background: var(--ha-card-background, var(--card-background-color));
         overflow: hidden;

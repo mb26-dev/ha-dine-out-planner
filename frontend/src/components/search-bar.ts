@@ -31,17 +31,17 @@ export class DopSearchBar extends LitElement {
         display: block;
         min-width: 0;
       }
-      form {
+      .box {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 6px 6px 6px 14px;
+        padding: 10px 12px 10px 14px;
         border-radius: 999px;
         border: 1px solid var(--dop-glass-edge);
         background: var(--dop-glass);
         backdrop-filter: blur(12px);
       }
-      form svg {
+      .box svg {
         width: 18px;
         height: 18px;
         color: var(--dop-muted);
@@ -75,6 +75,12 @@ export class DopSearchBar extends LitElement {
         cursor: pointer;
         white-space: nowrap;
         font-size: 0.82rem;
+      }
+      .sep {
+        flex: none;
+        width: 1px;
+        margin: 4px 2px;
+        background: var(--dop-glass-edge);
       }
       .chip svg {
         width: 16px;
@@ -142,6 +148,9 @@ export class DopSearchBar extends LitElement {
         font-size: 0.86rem;
         color: var(--dop-muted);
       }
+      .close[hidden] {
+        display: none;
+      }
       .close {
         border: 0;
         background: none;
@@ -168,10 +177,12 @@ export class DopSearchBar extends LitElement {
     this.dispatchEvent(new CustomEvent("search", { detail: { query: q, openNow: this._openNow, radius: this._radius }, bubbles: true, composed: true }));
   }
 
-  private _submit(ev: Event) {
-    ev.preventDefault();
-    this._emit();
-  }
+  private _key = (ev: KeyboardEvent) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      this._emit();
+    }
+  };
 
   private _chip(c: Cuisine) {
     this._query = c.label;
@@ -189,14 +200,15 @@ export class DopSearchBar extends LitElement {
 
   render() {
     const chips = CHIP_TAGS.map((t) => this.cuisines.find((c) => c.tag === t)).filter(Boolean) as Cuisine[];
-    return html`<form @submit=${this._submit} role="search">
+    return html`<div class="box" role="search">
         ${ICON.search}
-        <input .value=${this._query} @input=${this._onInput} placeholder="Restaurant or cuisine" aria-label="Find a restaurant or a cuisine" enterkeyhint="search" />
-        ${this.results || this._query ? html`<button type="button" class="close" @click=${this._clear} aria-label="Clear search">${ICON.close}</button>` : nothing}
-        <button type="button" class="chip radius" aria-label="Search radius ${this._radius} km, tap to change" @click=${this._cycleRadius}>${this._radius} km</button>
-        <button type="button" class="chip" aria-pressed=${this._openNow ? "true" : "false"} @click=${() => (this._openNow = !this._openNow)}>Open now</button>
-      </form>
+        <input .value=${this._query} @input=${this._onInput} @keydown=${this._key} placeholder="Find a restaurant or a cuisine" aria-label="Find a restaurant or a cuisine" enterkeyhint="search" />
+        <button type="button" class="close" ?hidden=${!(this.results || this._query)} @click=${this._clear} aria-label="Clear search">${ICON.close}</button>
+      </div>
       <div class="chips">
+          <button type="button" class="chip radius" aria-label=${`Search radius ${this._radius} km, tap to change`} @click=${this._cycleRadius}>${this._radius} km</button>
+          <button type="button" class="chip" aria-pressed=${this._openNow ? "true" : "false"} @click=${() => (this._openNow = !this._openNow)}>Open now</button>
+          <span class="sep" aria-hidden="true"></span>
         ${chips.map(
           (c) => html`<button class="chip" aria-pressed=${this._query === c.label ? "true" : "false"} @click=${() => this._chip(c)}>
             ${cuisineIcon(c.icon)}${c.label}
