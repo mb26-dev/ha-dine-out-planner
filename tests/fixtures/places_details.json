@@ -1,0 +1,18 @@
+{
+  "id": "ChIJ_roma",
+  "displayName": {"text": "Roma Ao Nang", "languageCode": "en"},
+  "primaryType": "italian_restaurant",
+  "types": ["italian_restaurant", "restaurant", "food"],
+  "location": {"latitude": 8.0335, "longitude": 98.8231},
+  "businessStatus": "OPERATIONAL",
+  "utcOffsetMinutes": 420,
+  "rating": 4.4,
+  "userRatingCount": 812,
+  "internationalPhoneNumber": "+66 75 123 456",
+  "nationalPhoneNumber": "075 123 456",
+  "websiteUri": "https://roma-aonang.example",
+  "googleMapsUri": "https://maps.google.com/?cid=1",
+  "photos": [{"name": "places/ChIJ_roma/photos/AbC123"}],
+  "currentOpeningHours": {"openNow": true, "periods": [], "weekdayDescriptions": []},
+  "regularOpeningHours": {"periods": [], "weekdayDescriptions": []}
+}

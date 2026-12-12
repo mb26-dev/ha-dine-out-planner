@@ -1,0 +1,6 @@
+{
+  "places": [
+    {"id": "ChIJ_roma", "displayName": {"text": "Roma Ao Nang"}, "location": {"latitude": 8.0335, "longitude": 98.8231}, "primaryType": "italian_restaurant", "rating": 4.4, "currentOpeningHours": {"openNow": true}, "formattedAddress": "Ao Nang, Krabi"},
+    {"id": "ChIJ_pasta", "displayName": {"text": "Pasta House"}, "location": {"latitude": 8.04, "longitude": 98.83}, "primaryType": "restaurant", "rating": 4.1, "formattedAddress": "Krabi"}
+  ]
+}

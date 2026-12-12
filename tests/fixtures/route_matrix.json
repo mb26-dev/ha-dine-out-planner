@@ -1,0 +1,5 @@
+[
+  {"originIndex": 0, "destinationIndex": 0, "duration": "1320s", "staticDuration": "1080s", "distanceMeters": 14200, "condition": "ROUTE_EXISTS"},
+  {"originIndex": 0, "destinationIndex": 1, "duration": "600s", "staticDuration": "590s", "distanceMeters": 4100, "condition": "ROUTE_EXISTS"},
+  {"originIndex": 0, "destinationIndex": 2, "condition": "ROUTE_NOT_FOUND"}
+]
