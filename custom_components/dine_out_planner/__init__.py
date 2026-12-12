@@ -11,6 +11,7 @@ from .budget import BudgetGuard
 from .const import CONF_API_KEY, CONF_BUDGET, DOMAIN
 from .coordinator import DineOutCoordinator
 from .favourites import FavouriteStore
+from .frontend_reg import async_register_frontend
 from .google_client import GoogleClient
 from .options import get_options
 from .planner import Planner
@@ -23,6 +24,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Register websocket commands and services once."""
     websocket.async_register(hass)
+    await async_register_frontend(hass)
     services.async_register(hass)
     return True
 
