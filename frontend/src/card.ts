@@ -11,7 +11,7 @@ import { resolveLang, t, type Lang } from "./i18n";
 import { theme } from "./styles/theme";
 import type { CardConfig, FavouriteState, HomeAssistantLike, PlannerState, SearchResult } from "./types";
 
-export const CARD_VERSION = "0.4.0";
+export const CARD_VERSION = "0.4.1";
 const MAX_PHOTOS = 12;
 
 function prefersReducedMotion(): boolean {
@@ -141,7 +141,7 @@ export class DineOutPlannerCard extends LitElement {
     const nearby = new Set(s.nearby);
     const list = this._tab === "all" ? s.favourites : s.favourites.filter((f) => nearby.has(f.place_id) || !f.known);
     const sorted = sortTiles(list);
-    if (this._config.layout === "compact") return sorted.filter((f) => f.hours?.is_open !== false).slice(0, 3).concat(sorted.filter((f) => f.hours?.is_open === false)).slice(0, 3);
+    if (this._config.layout === "compact") return sorted.filter((f) => f.hours?.is_open !== false);
     return sorted;
   }
 
@@ -433,7 +433,9 @@ export class DineOutPlannerCard extends LitElement {
           ? this._tiles(tiles)
           : html`<div class="empty">
               ${brandIcon("dine-out", 64, "bi hero")}
-              ${s.favourites.length
+              ${s.favourites.length && compact
+                ? html`<strong>${t(lang, "empty_open_title")}</strong>${t(lang, "empty_open_body")}`
+                : s.favourites.length
                 ? html`<strong>${t(lang, "empty_near_title")}</strong>${t(lang, "empty_near_body")}`
                 : html`<strong>${t(lang, "empty_start_title")}</strong>${t(lang, "empty_start_body")}`}
             </div>`}

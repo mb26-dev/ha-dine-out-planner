@@ -90,13 +90,40 @@ describe("card", () => {
     nearby: Array.from({ length: 6 }, (_, i) => `p${i}`),
   });
 
-  it("compact layout shows at most 3 tiles", async () => {
+  it("compact layout shows every open favourite nearby", async () => {
     const el = await mount<any>("dine-out-planner-card", {});
     el.setConfig({ type: "custom:dine-out-planner-card", layout: "compact" });
     el.hass = fakeHass(many);
     await el.updateComplete;
     await el.updateComplete;
-    expect(qa(el, "dop-fav-tile")).toHaveLength(3);
+    expect(qa(el, "dop-fav-tile")).toHaveLength(6);
+  });
+
+  it("compact layout hides closed favourites", async () => {
+    const mixed = state({
+      favourites: Array.from({ length: 6 }, (_, i) => fav({ place_id: `p${i}`, name: `Place ${i}`, ...(i < 2 ? { hours: { ...fav().hours!, status: "closed", is_open: false } } : {}) })),
+      nearby: Array.from({ length: 6 }, (_, i) => `p${i}`),
+    });
+    const el = await mount<any>("dine-out-planner-card", {});
+    el.setConfig({ type: "custom:dine-out-planner-card", layout: "compact" });
+    el.hass = fakeHass(mixed);
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(qa(el, "dop-fav-tile")).toHaveLength(4);
+  });
+
+  it("compact layout says so when nothing nearby is open", async () => {
+    const shut = state({
+      favourites: Array.from({ length: 3 }, (_, i) => fav({ place_id: `p${i}`, name: `Place ${i}`, hours: { ...fav().hours!, status: "closed", is_open: false } })),
+      nearby: Array.from({ length: 3 }, (_, i) => `p${i}`),
+    });
+    const el = await mount<any>("dine-out-planner-card", {});
+    el.setConfig({ type: "custom:dine-out-planner-card", layout: "compact" });
+    el.hass = fakeHass(shut);
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(qa(el, "dop-fav-tile")).toHaveLength(0);
+    expect(q(el, ".empty")!.textContent).toContain("Nothing open nearby right now.");
   });
 
   it("full layout shows all nearby tiles with entrance animation", async () => {

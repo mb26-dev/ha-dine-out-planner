@@ -2,7 +2,7 @@
 
 <p align="center">
 <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
-<a href="https://github.com/mb26-dev/ha-dine-out-planner/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-dine-out-planner/main/.github/badge-release.svg" alt="Release v0.4.0"></a>
+<a href="https://github.com/mb26-dev/ha-dine-out-planner/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-dine-out-planner/main/.github/badge-release.svg" alt="Release v0.4.1"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
 <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
 </p>
@@ -61,7 +61,7 @@ title: Dining out
 | Option | Default | |
 |---|---|---|
 | `title` | none | Heading above the card |
-| `layout` | `full` | `compact` shows only the next dinner and three open favourites, for wall panels |
+| `layout` | `full` | `compact` shows the next dinner and every favourite nearby that is open right now, closed ones are left out; good for the home dashboard and wall panels |
 | `default_tab` | `nearby` | `all` starts with all favourites instead of the ones nearby |
 | `show_search` | `true` | Search field and cuisine chips |
 | `show_budget` | `true` | Monthly API usage in the footer |
